@@ -5543,3 +5543,11 @@ textarea.prop-campo{ resize:vertical; line-height:1.5; field-sizing:content; }
 .prop-editor > small:first-child::first-letter{ text-transform:uppercase; }
 .prop-tempo{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:13px; }
 .prop-dia .prop-nome{ background:none; border:0; padding:6px 0; text-align:left; color:inherit; font:inherit; cursor:pointer; }
+/* Na tela do dia o caderno é uma linha que abre e fecha. */
+.prop.prop-bloco{ gap:12px; margin:16px 0 18px; }
+:root[data-estilo] .prop-faixa .section-pill.prop-pill{ background:linear-gradient(135deg,#1F6B50,#6FB38A); color:#fff; border-color:transparent; }
+.prop-bloco .prop.prop-area{ margin:0; }
+.prop-faixa{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 14px; border:0; border-radius:16px; background:var(--surface); box-shadow:0 12px 26px -20px rgba(26,24,22,.45); color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+.prop-faixa-acao{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--accent); }
+.prop-faixa-acao svg{ width:13px; height:13px; transition:transform .2s; }
+.prop-faixa[aria-expanded="true"] .prop-faixa-acao svg{ transform:rotate(180deg); }

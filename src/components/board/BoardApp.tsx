@@ -312,7 +312,7 @@ function BoardShell() {
     </>
   ) : null;
 
-  // O resumo do caderno de propósito tem área própria, abaixo de Hábitos e Dia a Dia. Só no dia e só na conta do dono.
+  // O resumo do caderno de propósito: uma linha que abre e fecha, abaixo de Agenda, Horas e Seu dia. Só no dia e só na conta do dono.
   const propositoNoDia =
     viewMode === "day" && board.state.settings.featureFlags.modo_dono === true ? (
       <PropositoNoDia weekAnchor={weekAnchor} onAbrir={() => setViewMode("proposito")} />
@@ -344,9 +344,8 @@ function BoardShell() {
       <RecurringSection kind="block" weekAnchor={weekAnchor} podeCadastrar={false} />
     </div>
   </div>
-  {propositoNoDia}
       </>
-    ) : propositoNoDia;
+    ) : null;
 
   return (
     <div className={"wrap" + (wide ? " wide" : "")}>
@@ -664,6 +663,7 @@ function BoardShell() {
                     {painel("panel_horas") && <HoursPanel selectedDate={selectedDate} />}
                     {painel("panel_resumo") && <DaySummary selectedDate={selectedDate} />}
                   </div>
+                  {propositoNoDia}
                   <DailyLogPanel selectedDate={selectedDate} />
                 </>
               )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckIcon } from "./icons";
+import { CheckIcon, ChevronIcon } from "./icons";
 import { EstudoDoDia, useEstudoSincronizado } from "./EstudoDoDia";
 import { fontesDeEstudo } from "@/lib/board/estudo-do-proposito";
 import { useProposito } from "@/lib/board/use-proposito";
@@ -17,6 +17,12 @@ const LINHAS = [
 /** O resumo do caderno na tela do dia: o que se preenche todo dia, no mesmo desenho dos Hábitos. Só na conta do dono. */
 export function PropositoNoDia({ weekAnchor, onAbrir }: { weekAnchor: Date; onAbrir: () => void }) {
   const { docs, estado, salvar } = useProposito();
+  // Começa fechado; o FARO lembra, neste aparelho, como a pessoa deixou. (Só desenha depois da carga no navegador.)
+  const [expandido, setExpandido] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("faro-proposito-aberto") === "1");
+  function alternar() {
+    window.localStorage.setItem("faro-proposito-aberto", expandido ? "0" : "1");
+    setExpandido(!expandido);
+  }
   const [aberto, setAberto] = useState<{ linha: (typeof LINHAS)[number]["id"]; iso: string } | null>(null);
   const mapa = estadoDoMapa(docs);
   const isos = weekDatesFrom(weekAnchor).map(isoFromDate);
@@ -30,7 +36,16 @@ export function PropositoNoDia({ weekAnchor, onAbrir }: { weekAnchor: Date; onAb
   // A pergunta da noite é opcional: não entra no que falta.
   const faltam = LINHAS.filter((l) => l.id !== "noite" && !valor(hoje, l.campo)).length;
 
+  const falta = faltam ? `falta${faltam > 1 ? "m" : ""} ${faltam} hoje` : "hoje está em dia";
+
   return (
+    <div className="prop prop-bloco">
+      <button type="button" className="prop-faixa" aria-expanded={expandido} onClick={alternar}>
+        <span className="section-pill prop-pill">Propósito</span>
+        <span className="prop-falta">{falta}</span>
+        <span className="prop-faixa-acao">{expandido ? "Fechar" : "Abrir"} <ChevronIcon /></span>
+      </button>
+      {expandido && (
     <div className="prop prop-area">
       <div className="ia-hero prop-hero">
         <div className="ia-hero-chips"><span>Propósito</span></div>
@@ -41,7 +56,7 @@ export function PropositoNoDia({ weekAnchor, onAbrir }: { weekAnchor: Date; onAb
         <p>{texto(mapa.meta.proposito) || "Escreva o seu propósito vigente no caderno."}</p>
         <button type="button" className="ia-hero-selo" onClick={onAbrir}>
           <span className="ia-hero-ok" aria-hidden="true"><CheckIcon /></span>
-          <span><b>Abrir o caderno</b> · {faltam ? `falta${faltam > 1 ? "m" : ""} ${faltam} hoje` : "hoje está em dia"}</span>
+          <span><b>Abrir o caderno</b></span>
         </button>
       </div>
       <div className="habit-strip prop-dia">
@@ -113,6 +128,8 @@ export function PropositoNoDia({ weekAnchor, onAbrir }: { weekAnchor: Date; onAb
         </div>
       ))}
       </div>
+    </div>
+      )}
     </div>
   );
 }
