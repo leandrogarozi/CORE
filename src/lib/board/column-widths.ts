@@ -5,9 +5,10 @@ import { useCallback, useEffect, useState } from "react";
 export const TASK_COLUMNS = [
   { key: "status", label: "Status", defaultWidth: 122, minWidth: 40 },
   { key: "quick", label: "Vel.Ex", defaultWidth: 50, minWidth: 36 },
-  { key: "desc", label: "Descrição", defaultWidth: 230, minWidth: 100 },
+  { key: "desc", label: "Descrição", defaultWidth: 160, minWidth: 100 },
   { key: "category", label: "Categoria", defaultWidth: 100, minWidth: 60 },
-  { key: "priority", label: "Prioridade", defaultWidth: 80, minWidth: 50 },
+  { key: "type", label: "Tipo", defaultWidth: 90, minWidth: 60 },
+  { key: "priority", label: "Prioridade", defaultWidth: 68, minWidth: 50 },
   { key: "play", label: "Play", defaultWidth: 66, minWidth: 40 },
   { key: "duplicate", label: "Copiar", defaultWidth: 50, minWidth: 36 },
   { key: "delete", label: "Excluir", defaultWidth: 50, minWidth: 36 },

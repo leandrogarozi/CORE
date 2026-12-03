@@ -3,7 +3,7 @@
 Atualizar a cada mudança que apareça para o usuário. Mais novo em cima. Fonte: `BRIEFING.md`.
 
 ## 03/12/2026
-- **Tipo na tarefa:** tocando na categoria da tarefa ou evento, marque o Tipo (Lazer ou outro hábito/bloco, ou Nenhum). Concluiu, o dia fica marcado lá com o tempo, sem lançar duas vezes.
+- **Tipo na tarefa:** coluna própria depois de Categoria (e campo ao abrir a tarefa), marque o Tipo (Lazer ou outro hábito/bloco, ou Nenhum). Concluiu, o dia fica marcado lá com o tempo, sem lançar duas vezes.
 
 ## 14/11/2026
 - **FARO lança hábito e lazer por voz:** "lança lazer, 1h30 de futebol com meu filho" → cartão → tempo registrado no dia, na aba Hábitos. Se faltar o tempo ou o tipo, ele pergunta.

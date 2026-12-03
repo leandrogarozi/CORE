@@ -38,7 +38,7 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 ## 03/12/2026 — "Tipo" da tarefa: tarefa ou evento soma no hábito
 
 - Pedido do Leandro: marcar a tarefa ou evento como lazer, estudo etc. e o tempo ir para o hábito do dia.
-- Na tela o campo se chama **Tipo** (ele não gostou de "Conta em"): fica **dentro do menu de Categorias**, um por tarefa, com a opção Nenhum, e aparece como etiqueta "tipo: Lazer" ao lado das categorias.
+- Na tela o campo se chama **Tipo** (ele não gostou de "Conta em"): é um **campo separado das Categorias** (pedido dele, depois de testar dentro do menu): coluna própria depois de Categoria, um por tarefa, com a opção Nenhum.
 - Colunas `habit_id` / `block_id` em `tasks` e `task_series` (`docs/sql/faro_tarefa_conta_em.sql`). Aplicado no banco em 03/12.
 - O tempo **não é copiado** para os registros do hábito: `src/lib/board/conta-em.ts` soma na hora (cronômetro por dia; senão duração; senão início-término no mesmo dia). Total e categoria do Dashboard contam uma vez só, pela tarefa.
 

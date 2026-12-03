@@ -116,9 +116,7 @@ function CategoryMenu({
   category2,
   onToggle,
   onClose,
-  taskId,
 }: {
-  taskId: string;
   anchorRect: DOMRect;
   category: Category;
   category2: Category | null;
@@ -128,11 +126,6 @@ function CategoryMenu({
   const { board } = useBoardCtx();
   const ref = useRef<HTMLDivElement>(null);
   const pos = useClampedPopoverPos(anchorRect, ref);
-  const marcado = useTipoDaTarefa(taskId);
-  const tipos = [
-    ...[...board.state.habits].sort((a, b) => a.order - b.order).map((i) => ({ id: i.id, name: i.name, habitId: i.id, blockId: null })),
-    ...[...board.state.fixedBlocks].sort((a, b) => a.order - b.order).map((i) => ({ id: i.id, name: i.name, habitId: null, blockId: i.id })),
-  ];
 
   useEffect(() => {
     function onDocPointerDown(e: MouseEvent) {
@@ -143,7 +136,7 @@ function CategoryMenu({
   }, [onClose]);
 
   return createPortal(
-    <div className="status-menu category-menu" ref={ref} style={{ top: pos.top, left: pos.left }}>
+    <div className="status-menu" ref={ref} style={{ top: pos.top, left: pos.left }}>
       {CATEGORIES.filter((c) => c !== "sem_categoria").map((c) => {
         const cfg = board.state.settings.tagColors[c];
         const order = c === category ? 1 : c === category2 ? 2 : null;
@@ -160,24 +153,6 @@ function CategoryMenu({
           </button>
         );
       })}
-      {/* Tipo: um por tarefa. São os hábitos e blocos do dia a dia, para onde vai o tempo dela. */}
-      {tipos.length > 0 && (
-        <>
-          <div className="category-menu-titulo">Tipo</div>
-          {[{ id: "", name: "Nenhum", habitId: null, blockId: null }, ...tipos].map((tipo) => (
-            <button
-              type="button"
-              key={tipo.id || "nenhum"}
-              className={"status-menu-item" + ((marcado?.id ?? "") === tipo.id ? " active" : "")}
-              aria-pressed={(marcado?.id ?? "") === tipo.id}
-              onClick={() => board.setContaEm(taskId, tipo.habitId, tipo.blockId)}
-            >
-              {tipo.name}
-              {(marcado?.id ?? "") === tipo.id && <CheckIcon />}
-            </button>
-          ))}
-        </>
-      )}
     </div>,
     document.body
   );
@@ -207,27 +182,16 @@ export function CategoryChip({ category }: { category: Category }) {
 
 // Escolha de até 2 categorias num clique só: abre um menu com todas, marcando
 // 1/2 conforme a ordem escolhida — usado na linha compacta e na edição.
-/** O hábito ou bloco marcado como tipo da tarefa, se houver. */
-function useTipoDaTarefa(taskId: string) {
-  const { board } = useBoardCtx();
-  const t = board.state.tasks.find((x) => x.id === taskId);
-  if (!t) return undefined;
-  return t.habitId ? board.state.habits.find((h) => h.id === t.habitId) : board.state.fixedBlocks.find((b) => b.id === t.blockId);
-}
-
 export function CategoryPicker({
-  taskId,
   category,
   category2,
   onChange,
 }: {
-  taskId: string;
   category: Category;
   category2: Category | null;
   onChange: (category: Category, category2: Category | null) => void;
 }) {
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
-  const tipo = useTipoDaTarefa(taskId);
 
   function toggle(c: Category) {
     const next = categoryToggleResult(category, category2, c);
@@ -239,7 +203,7 @@ export function CategoryPicker({
       <button
         type="button"
         className="category-picker-btn"
-        title="Categorias (até 2) e tipo — clique pra escolher"
+        title="Categorias (até 2) — clique pra escolher"
         onClick={(e) => {
           e.stopPropagation();
           setAnchorRect(anchorRect ? null : e.currentTarget.getBoundingClientRect());
@@ -247,11 +211,9 @@ export function CategoryPicker({
       >
         <CategoryChipVisual category={category} />
         {category2 && <CategoryChipVisual category={category2} />}
-        {tipo && <span className="chip chip-tipo">tipo: {tipo.name}</span>}
       </button>
       {anchorRect && (
         <CategoryMenu
-          taskId={taskId}
           anchorRect={anchorRect}
           category={category}
           category2={category2}
@@ -260,6 +222,79 @@ export function CategoryPicker({
         />
       )}
     </>
+  );
+}
+
+/**
+ * Tipo da tarefa: um por tarefa. As opções são os hábitos e os blocos do dia a dia, para onde vai o tempo dela.
+ */
+export function TipoPicker({ taskId }: { taskId: string }) {
+  const { board } = useBoardCtx();
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const t = board.state.tasks.find((x) => x.id === taskId);
+  const marcado = t?.habitId
+    ? board.state.habits.find((h) => h.id === t.habitId)
+    : board.state.fixedBlocks.find((b) => b.id === t?.blockId);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={"category-picker-btn tipo-picker-btn" + (marcado ? "" : " vazio")}
+        title="Tipo — clique pra escolher"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setAnchorRect(anchorRect ? null : e.currentTarget.getBoundingClientRect());
+        }}
+      >
+        <span className="chip chip-tipo">{marcado?.name ?? "Nenhum"}</span>
+      </button>
+      {anchorRect && <TipoMenu anchorRect={anchorRect} taskId={taskId} marcadoId={marcado?.id ?? ""} onClose={() => setAnchorRect(null)} />}
+    </>
+  );
+}
+
+function TipoMenu({ anchorRect, taskId, marcadoId, onClose }: { anchorRect: DOMRect; taskId: string; marcadoId: string; onClose: () => void }) {
+  const { board } = useBoardCtx();
+  const ref = useRef<HTMLDivElement>(null);
+  const pos = useClampedPopoverPos(anchorRect, ref);
+  const porOrdem = <T extends { order: number }>(lista: T[]) => [...lista].sort((a, b) => a.order - b.order);
+  const opcoes = [
+    { id: "", name: "Nenhum", habitId: null, blockId: null },
+    ...porOrdem(board.state.habits).map((i) => ({ id: i.id, name: i.name, habitId: i.id, blockId: null })),
+    ...porOrdem(board.state.fixedBlocks).map((i) => ({ id: i.id, name: i.name, habitId: null, blockId: i.id })),
+  ];
+
+  useEffect(() => {
+    function onDocPointerDown(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+    }
+    window.addEventListener("mousedown", onDocPointerDown);
+    return () => window.removeEventListener("mousedown", onDocPointerDown);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="status-menu tipo-menu" ref={ref} style={{ top: pos.top, left: pos.left }}>
+      {opcoes.map((o) => (
+        <button
+          type="button"
+          key={o.id || "nenhum"}
+          className={"status-menu-item" + (marcadoId === o.id ? " active" : "")}
+          aria-pressed={marcadoId === o.id}
+          onClick={(e) => {
+            e.stopPropagation();
+            board.setContaEm(taskId, o.habitId, o.blockId);
+            onClose();
+          }}
+        >
+          {o.name}
+          {marcadoId === o.id && <CheckIcon />}
+        </button>
+      ))}
+      {opcoes.length === 1 && <div className="hint-text tipo-menu-dica">Cadastre hábitos ou blocos em Configurações para ter tipos.</div>}
+    </div>,
+    document.body
   );
 }
 
@@ -570,11 +605,13 @@ export function TaskRow({
           </span>
         )}
         <CategoryPicker
-          taskId={t.id}
           category={t.category}
           category2={t.category2}
           onChange={(category, category2) => board.setCategory(t.id, category, category2)}
         />
+      </div>
+      <div className="row-type-cell">
+        <TipoPicker taskId={t.id} />
       </div>
       <button
         type="button"
@@ -1425,11 +1462,18 @@ export function TaskEditRow({ task: t, onDone }: { task: Task; onDone: () => voi
           </span>
           <div className="prop-value">
             <CategoryPicker
-              taskId={t.id}
               category={vals.category}
               category2={vals.category2}
               onChange={(category, category2) => setVals((v) => ({ ...v, category, category2 }))}
             />
+          </div>
+        </div>
+        <div className="prop-row">
+          <span className="prop-label">
+            <ClockIcon /> Tipo
+          </span>
+          <div className="prop-value">
+            <TipoPicker taskId={t.id} />
           </div>
         </div>
         <div className="prop-row">

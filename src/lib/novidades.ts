@@ -27,7 +27,7 @@ export const NOVIDADES: Novidade[] = [
     data: "2026-12-03",
     titulo: "Tarefa e evento agora têm Tipo",
     corpo:
-      "Toque na categoria da tarefa e marque o Tipo, como Lazer ou Estudos (são os seus hábitos e blocos do dia a dia). Ao concluir, o dia fica marcado lá com o tempo da tarefa, sem lançar de novo.",
+      "A tarefa ganhou o campo Tipo, depois de Categoria: marque Lazer ou Estudos (são os seus hábitos e blocos do dia a dia). Ao concluir, o dia fica marcado lá com o tempo da tarefa, sem lançar de novo.",
   },
   {
     id: "2026-11-14-lancar-habito-por-voz",
