@@ -17,10 +17,10 @@ const LINHAS = [
 /** O resumo do caderno na tela do dia: o que se preenche todo dia, no mesmo desenho dos Hábitos. Só na conta do dono. */
 export function PropositoNoDia({ weekAnchor, onAbrir }: { weekAnchor: Date; onAbrir: () => void }) {
   const { docs, estado, salvar } = useProposito();
-  // Começa fechado; o FARO lembra, neste aparelho, como a pessoa deixou. (Só desenha depois da carga no navegador.)
-  const [expandido, setExpandido] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("faro-proposito-aberto") === "1");
+  // Começa aberto; se a pessoa fechar, o FARO lembra neste aparelho. (Só desenha depois da carga no navegador.)
+  const [expandido, setExpandido] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("faro-proposito-fechado") !== "1");
   function alternar() {
-    window.localStorage.setItem("faro-proposito-aberto", expandido ? "0" : "1");
+    window.localStorage.setItem("faro-proposito-fechado", expandido ? "1" : "0");
     setExpandido(!expandido);
   }
   const [aberto, setAberto] = useState<{ linha: (typeof LINHAS)[number]["id"]; iso: string } | null>(null);
