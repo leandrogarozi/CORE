@@ -5478,3 +5478,45 @@ textarea.titulo-cresce{ display:block; resize:none; overflow:hidden; font-family
 .hp-item.parado{ cursor:default; }
 .hp-item-nome{ flex:1; min-width:0; overflow-wrap:anywhere; }
 .hp-item-detalhe{ display:block; font-size:10.5px; color:var(--text-faint); }
+
+/* Mapa de Propósito (só na conta do dono). */
+.prop{ display:flex; flex-direction:column; gap:12px; }
+:root[data-estilo] .prop-abas.idea-filter{ display:flex; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0; }
+.prop-abas .note-chip{ flex:none; }
+.prop .idea-filter{ margin:0; align-self:flex-start; max-width:100%; }
+.prop-card{ display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:16px; background:var(--surface); border:1px solid var(--border); }
+.prop-colunas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; align-items:start; }
+.prop-titulo{ font-size:14px; font-weight:600; }
+.prop-ajuda, .prop-card small{ font-size:12px; color:var(--text-muted); white-space:pre-wrap; margin:0; }
+.prop-rotulo{ font-size:12px; font-weight:600; margin-bottom:4px; }
+.prop-item{ font-size:13px; line-height:1.5; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.prop-campo{ box-sizing:border-box; width:100%; max-width:100%; padding:9px 12px; border:0; border-radius:12px; background:color-mix(in srgb, var(--text) 5%, transparent); color:var(--text); font:inherit; font-size:13px; }
+textarea.prop-campo{ resize:vertical; line-height:1.5; field-sizing:content; }
+.prop-novo{ display:flex; flex-direction:column; gap:8px; }
+.prop-linha{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end; }
+.prop-linha .prop-campo{ flex:1 1 180px; width:auto; min-width:0; }
+.prop-etiqueta{ align-self:flex-start; font-size:11px; font-weight:600; padding:2px 9px; border-radius:999px; background:color-mix(in srgb, var(--text) 7%, transparent); color:var(--text-muted); }
+.prop-etiqueta.ok{ background:color-mix(in srgb, var(--success) 15%, transparent); color:var(--success); }
+.prop-etiqueta.ia{ background:color-mix(in srgb, var(--accent) 13%, transparent); color:var(--accent); }
+.prop-sub{ display:flex; flex-direction:column; gap:6px; padding:10px; border-radius:12px; background:color-mix(in srgb, var(--text) 3%, transparent); }
+.prop-rascunho{ display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:12px; border:1px dashed var(--border-strong); }
+.prop-rascunho p{ font-size:13px; margin:0; white-space:pre-wrap; }
+.prop-frase{ padding:20px; border-radius:20px; background:var(--grad-roxo, linear-gradient(135deg,#4A47D5,#7C4DF0)); color:#fff; }
+.prop-frase small{ font-size:12px; opacity:.85; }
+.prop-frase p{ margin:6px 0 0; font-size:19px; line-height:1.35; font-weight:600; }
+.prop-check{ display:flex; gap:10px; align-items:flex-start; font-size:13px; min-height:32px; }
+.prop-check input{ width:20px; height:20px; flex:none; }
+.prop-abre{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; background:none; border:0; padding:0; text-align:left; color:var(--text); }
+.prop-detalhe summary{ font-size:12px; color:var(--text-muted); cursor:pointer; }
+.prop-detalhe p{ margin-top:8px; }
+.prop-pre{ white-space:pre-wrap; overflow-wrap:anywhere; max-height:260px; overflow:auto; font-size:12px; line-height:1.55; padding:12px; margin:0; border-radius:12px; background:color-mix(in srgb, var(--text) 4%, transparent); }
+.prop-link{ background:none; border:0; padding:0; color:var(--accent); font:inherit; text-decoration:underline; }
+@media (max-width:640px){ .prop-campo{ font-size:16px; } }
+/* Dentro do caderno vale o verde do painel original, no lugar do roxo do app. */
+.prop{ --accent:#2A7456; --accent-contrast:#fff; --prop-grad:linear-gradient(135deg,#1F6B50,#6FB38A); --grad-roxo:var(--prop-grad); }
+:root[data-theme="dark"] .prop{ --accent:#7FCBA2; --accent-contrast:#101512; }
+:root[data-estilo] .prop .btn.btn-accent, :root[data-estilo] .prop .idea-filter .note-chip.active{ background:var(--prop-grad); color:#fff; border:0; box-shadow:0 8px 16px -10px rgba(31,107,80,.7); }
+:root[data-estilo] .prop .prop-frase{ background:var(--prop-grad); }
+.prop input[type="checkbox"]{ accent-color:#2A7456; }
+.prop .prop-etiqueta.ok{ background:#2A7456; color:#fff; }
+.prop .prop-campo:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }

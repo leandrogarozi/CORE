@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { BellIcon, BoltIcon, CommentIcon, LinkIcon,
+import { FlagIcon, BellIcon, BoltIcon, CommentIcon, LinkIcon,
   ArchiveIcon, EditIcon, BookOpenIcon, BookIcon, GiftIcon, CarIcon, CartIcon, ChartIcon, ChecklistIcon, FolderIcon, HomeIcon, MealIcon, PillIcon, RtQuoteIcon, SettingsIcon, TrashIcon, UserIcon, UsersGroupIcon } from "./icons";
 
 export type ViewMode =
@@ -64,6 +64,7 @@ export const GRUPOS_DO_MENU: { titulo: string; itens: ItemDoMenu[] }[] = [
     titulo: "Aprender",
     itens: [
       { modo: "conhecendo", rotulo: "Conhecendo você", icone: <UserIcon size={13} />, destaque: true, selo: "paraRevisar" },
+      { modo: "proposito", rotulo: "Propósito", icone: <FlagIcon color="currentColor" />, somenteDono: true },
       { modo: "metanoia", rotulo: "Metanoia", icone: <RtQuoteIcon />, selo: "frases" },
       { modo: "synapses", rotulo: "Novas Sinapses", icone: <BoltIcon /> },
       { modo: "ideias", rotulo: "Ideias e Estudos", icone: <BoltIcon /> },

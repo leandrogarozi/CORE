@@ -63,6 +63,7 @@ import { Sidebar, type ViewMode } from "./Sidebar";
 import { AvisosButton } from "./AvisosButton";
 import { AniversariosButton } from "./AniversariosButton";
 import { SaveErrorToaster } from "./SaveErrorToaster";
+import { PropositoView } from "./PropositoView";
 import { StaleScreenNotice } from "./StaleScreenNotice";
 import { BoltIcon, ChevronIcon, FlagIcon, ExpandHorizontalIcon, MenuIcon, SettingsIcon, UserIcon, UsersGroupIcon, WarningIcon, WeekIcon } from "./icons";
 import { useWideLayout } from "@/lib/board/use-wide-layout";
@@ -423,7 +424,9 @@ function BoardShell() {
       <ConfirmModal />
       <TimerNudges />
 
-      {viewMode === "settings" ? (
+      {viewMode === "proposito" && board.state.settings.featureFlags.modo_dono === true ? (
+        <PropositoView onBack={() => setViewMode("day")} />
+      ) : viewMode === "settings" ? (
         <SettingsView onBack={() => setViewMode("day")} />
       ) : viewMode === "profile" ? (
         <ProfileView onBack={() => setViewMode("day")} />
@@ -551,6 +554,11 @@ function BoardShell() {
                   <span className="view-toggle-count">{overdueTaskCount > 9 ? "9+" : overdueTaskCount}</span>
                 )}
               </button>
+              {board.state.settings.featureFlags.modo_dono === true && (
+                <button type="button" className="view-toggle-btn" onClick={() => setViewMode("proposito")}>
+                  Propósito
+                </button>
+              )}
             </div>
             <div className="home-atalhos">
               <button
