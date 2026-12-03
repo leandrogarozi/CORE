@@ -1079,7 +1079,12 @@ function TaskTimeDayRow({
 function TaskTimeButton({ taskId }: { taskId: string }) {
   const { board } = useBoardCtx();
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
-  const [newDate, setNewDate] = useState(() => todayISO());
+  // O lançamento novo já vem no dia da tarefa (se ele já chegou). Antes vinha sempre "hoje", e quem lançava depois
+  // as horas de um sábado via o tempo cair na segunda.
+  const dataDaTarefa = board.state.tasks.find((t) => t.id === taskId)?.date;
+  const diaPadrao = dataDaTarefa && dataDaTarefa < todayISO() ? dataDaTarefa : todayISO();
+  const [dataEscolhida, setNewDate] = useState<string | null>(null);
+  const newDate = dataEscolhida ?? diaPadrao;
   const [newMinutes, setNewMinutes] = useState<number | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);

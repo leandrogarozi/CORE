@@ -3,6 +3,14 @@ import type { BoardState, Category } from "@/lib/types";
 
 type TimeState = Pick<BoardState, "tasks" | "taskTimeEntries">;
 
+export interface ParteDoTempo {
+  taskId: string;
+  category: Category;
+  date: string; // ISO
+  min: number;
+  origem: "lancado" | "digitado";
+}
+
 export interface TaskTimeBreakdown {
   total: number; // minutos
   byCategory: Partial<Record<Category, number>>;
@@ -13,6 +21,8 @@ export interface TaskTimeBreakdown {
   byClient: Record<string, number>;
   loggedMin: number; // veio do tempo por dia (cronômetro ou lançamento manual)
   typedMin: number; // veio da duração digitada de tarefa concluída sem tempo por dia
+  // De onde veio cada pedaço da conta, para a pessoa conferir e corrigir.
+  partes: ParteDoTempo[];
 }
 
 // Uma regra só de "quanto tempo de tarefa entrou nesse período", usada pelo
@@ -32,6 +42,7 @@ export function taskMinutesInRange(state: TimeState, fromISO: string, toISO: str
   const comTempoLancado = new Set(state.taskTimeEntries.filter((e) => e.seconds > 0).map((e) => e.taskId));
   const byCategory: Partial<Record<Category, number>> = {};
   const byClient: Record<string, number> = {};
+  const partes: ParteDoTempo[] = [];
   let loggedMin = 0;
   let typedMin = 0;
 
@@ -52,6 +63,7 @@ export function taskMinutesInRange(state: TimeState, fromISO: string, toISO: str
     if (min <= 0) continue;
     loggedMin += min;
     add(t.category, min, t.client);
+    partes.push({ taskId: t.id, category: t.category, date: e.date, min, origem: "lancado" });
   }
 
   for (const t of state.tasks) {
@@ -61,9 +73,10 @@ export function taskMinutesInRange(state: TimeState, fromISO: string, toISO: str
     if (comTempoLancado.has(t.id)) continue;
     typedMin += digitado;
     add(t.category, digitado, t.client);
+    partes.push({ taskId: t.id, category: t.category, date: t.date, min: digitado, origem: "digitado" });
   }
 
-  return { total: loggedMin + typedMin, byCategory, byClient, loggedMin, typedMin };
+  return { total: loggedMin + typedMin, byCategory, byClient, loggedMin, typedMin, partes };
 }
 
 // Tempo lançado numa tarefa num dia específico (segundos).

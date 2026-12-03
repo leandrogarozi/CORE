@@ -5467,3 +5467,14 @@ textarea.titulo-cresce{ display:block; resize:none; overflow:hidden; font-family
 @media (max-width:640px){ .task-row .row-type-cell:has(.vazio){ display:none; } }
 .task-badge.task-conta-tempo{ gap:4px; padding:1px 7px; border-radius:999px; border:1px solid var(--accent); font-size:10.5px; color:var(--accent); }
 .task-badge.task-conta-tempo input{ width:58px; }
+
+/* Painel de Horas: cada linha abre a lista do que a compõe, para conferir e corrigir. */
+.hp-row-btn{ width:100%; border:0; background:none; text-align:left; cursor:pointer; font-family:inherit; }
+.hp-row-btn:hover{ color:var(--text); }
+.hp-seta{ color:var(--text-faint); font-size:10px; }
+.hp-itens{ margin:0 0 6px 14px; border-left:1px solid var(--linha); padding-left:8px; display:flex; flex-direction:column; }
+.hp-item{ display:flex; align-items:flex-start; gap:8px; width:100%; padding:6px 4px; border:0; border-radius:6px; background:none; text-align:left; cursor:pointer; font-family:inherit; font-size:12px; color:var(--text); }
+.hp-item:hover{ background:var(--segmento-fundo); }
+.hp-item.parado{ cursor:default; }
+.hp-item-nome{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.hp-item-detalhe{ display:block; font-size:10.5px; color:var(--text-faint); }

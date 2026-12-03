@@ -23,6 +23,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-03-painel-de-horas-detalhado",
+    data: "2026-12-03",
+    titulo: "Veja de onde vêm as horas do dia",
+    corpo: "No painel Horas, toque numa linha (Evento, Trabalho, Hábitos...) para ver o que entrou na conta. Toque na tarefa para abrir e corrigir.",
+  },
+  {
     id: "2026-12-03-tarefa-conta-em-habito",
     data: "2026-12-03",
     titulo: "Tarefa e evento agora têm Tipo",

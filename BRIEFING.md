@@ -42,6 +42,11 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 - Colunas `habit_id` / `block_id` em `tasks` e `task_series` (`docs/sql/faro_tarefa_conta_em.sql`). Aplicado no banco em 03/12.
 - O tempo **não é copiado** para os registros do hábito: `src/lib/board/conta-em.ts` soma na hora (cronômetro por dia; senão duração; senão início-término no mesmo dia). Total e categoria do Dashboard contam uma vez só, pela tarefa.
 
+## 03/12/2026 — Painel de Horas: abrir cada linha
+
+- Pedido do Leandro (um dia somando mais que o previsto, sem saber de onde): cada linha do painel Horas abre a lista do que a compõe (`partes` em `task-time.ts`); tocar na tarefa vai para o dia e abre a edição.
+- Tarefa concluída com 9h que não aparecia no dia: o painel ganhou "Concluídas fora da conta" com o motivo, e o campo Tempo da tarefa passou a sugerir a **data da tarefa** (antes, sempre hoje). A regra de contagem não mudou (horário de início e término sem duração só conta em tarefa com Tipo): decisão em aberto.
+
 ## 04/11/2026 — Backup do Mac parado de 31/10 a 04/11 (corrigido) e código agora também no Mac
 
 - **O que houve:** a cópia automática no Mac (`br.app.faro.backup`, a cada 15 min, script em `~/Library/Application Support/FARO-Backup/`) não guardou nada de 31/10 a 04/11. O servidor (`/api/backup/auto`) devolvia `x-faro-completo: nao` porque o papel `service_role` não tinha `SELECT` em `pantry_items`, `pantry_usage` e `quick_notes` (tabelas novas). O script não grava backup incompleto e só avisa por notificação do Mac. O backup interno (`faro_backups_internos`, 06:30) rodou todos os dias.

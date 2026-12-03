@@ -3,6 +3,8 @@
 Atualizar a cada mudança que apareça para o usuário. Mais novo em cima. Fonte: `BRIEFING.md`.
 
 ## 03/12/2026
+- **Concluídas fora da conta:** o painel Horas mostra quais tarefas do dia não somaram e por quê. Lançar tempo numa tarefa passada já vem com a data dela.
+- **Painel de Horas detalhado:** toque numa linha (ex.: Evento) para ver as tarefas que somam ali e abrir cada uma para corrigir.
 - **Tipo na tarefa:** coluna própria depois de Categoria (e campo ao abrir a tarefa), marque o Tipo (Lazer ou outro hábito/bloco, ou Nenhum). Concluiu, o dia fica marcado lá com o tempo, sem lançar duas vezes.
 
 ## 14/11/2026

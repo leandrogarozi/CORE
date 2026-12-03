@@ -34,6 +34,7 @@ export const TUTORIAL: SecaoDoTutorial[] = [
     titulo: "Painel do dia",
     linhas: [
       "É a tela inicial: a saudação (com aniversários e tarefas atrasadas), o Seu dia (anel de concluídas), a Agenda, as Horas, o Registro do dia e a lista de tarefas.",
+      "Horas: toque numa linha do painel (Evento, Trabalho, Hábitos…) para ver o que entrou na conta e se veio de tempo lançado (cronômetro ou manual) ou da duração da tarefa. Toque na tarefa para abrir e corrigir. Em “Concluídas fora da conta” aparecem as que não somam nesse dia e o motivo (sem duração, ou tempo lançado em outro dia). No campo Tempo da tarefa, o lançamento já vem com a data dela.",
       "Escreva uma tarefa no campo “Adicionar tarefa e pressionar Enter”. As setas e os dias acima mudam a data que você vê; “Semana” e o Calendário mostram mais dias.",
       "Atrasadas: toque no aviso da saudação para ver todas no Dashboard.",
       "Agenda: alterna entre Dia (o que tem hora, em ordem do relógio) e Lembretes (os do dia, até os sem hora).",
