@@ -581,6 +581,8 @@ export function useBoard(userId: string | null) {
         order: nextOrder(bucketKey),
         seriesId: null,
         studyPlanId: null,
+        habitId: null,
+        blockId: null,
         challenging: false,
         follows: false,
         isEvent: false,
@@ -929,6 +931,8 @@ export function useBoard(userId: string | null) {
             repeat: vals.repeat,
             startDate: vals.date || todayISO(),
             skippedDates: [],
+            habitId: t.habitId,
+            blockId: t.blockId,
           };
           updated.seriesId = series.id;
           apply((s) => ({
@@ -1067,6 +1071,8 @@ export function useBoard(userId: string | null) {
             order: nextOrder(iso),
             seriesId: series.id,
             studyPlanId: null,
+            habitId: series.habitId,
+            blockId: series.blockId,
             challenging: false,
             follows: false,
             isEvent: false,
@@ -1529,6 +1535,8 @@ export function useBoard(userId: string | null) {
         order,
         seriesId: null,
         studyPlanId: null,
+        habitId: null,
+        blockId: null,
         challenging: false,
         follows: false,
         isEvent: false,
@@ -3225,6 +3233,44 @@ export function useBoard(userId: string | null) {
     [apply, defaultStatusId, scheduledStatusId, supabase]
   );
 
+  // "Conta em": liga a tarefa a um hábito ou bloco do dia a dia. Numa repetição vale para esta, para as próximas em
+  // aberto e para as que ainda serão criadas.
+  const setContaEm = useCallback(
+    (id: string, habitId: string | null, blockId: string | null) => {
+      const tarefa = stateRef.current.tasks.find((t) => t.id === id);
+      if (!tarefa) return;
+      const seriesId = tarefa.seriesId;
+      const ids = stateRef.current.tasks
+        .filter((t) => t.id === id || (seriesId && t.seriesId === seriesId && !t.done && (t.date ?? "") >= (tarefa.date ?? "")))
+        .map((t) => t.id);
+      apply((st) => ({
+        ...st,
+        tasks: st.tasks.map((t) => (ids.includes(t.id) ? { ...t, habitId, blockId } : t)),
+        taskSeries: st.taskSeries.map((sr) => (sr.id === seriesId ? { ...sr, habitId, blockId } : sr)),
+      }));
+      const patch = { habit_id: habitId, block_id: blockId };
+      supabase.from("tasks").update(patch).in("id", ids).then(({ error }) => {
+        if (error) reportSaveError("setContaEm", error);
+      });
+      if (seriesId) {
+        supabase.from("task_series").update(patch).eq("id", seriesId).then(({ error }) => {
+          if (error) reportSaveError("setContaEm series", error);
+        });
+      }
+    },
+    [apply, supabase]
+  );
+
+  const setDurationMin = useCallback(
+    (id: string, durationMin: number) => {
+      apply((st) => ({ ...st, tasks: st.tasks.map((t) => (t.id === id ? { ...t, durationMin } : t)) }));
+      supabase.from("tasks").update({ duration_minutes: durationMin }).eq("id", id).then(({ error }) => {
+        if (error) reportSaveError("setDurationMin", error);
+      });
+    },
+    [apply, supabase]
+  );
+
   // Desafiadora e rastreada não convivem: ao marcar o desafio, o rastreio desliga
   // (o banco recusaria os dois juntos).
   const setChallenging = useCallback(
@@ -3485,6 +3531,8 @@ export function useBoard(userId: string | null) {
         order: nextOrder(date) + i,
         seriesId: null,
         studyPlanId: plan.id,
+        habitId: null,
+        blockId: null,
         challenging: false,
         follows: false,
         isEvent: false,
@@ -4087,6 +4135,8 @@ export function useBoard(userId: string | null) {
         order: nextOrder(today),
         seriesId: null,
         studyPlanId: null,
+        habitId: null,
+        blockId: null,
         challenging: false,
         follows: false,
         // Reunião aberta pelo cronômetro tem hora e cliente e está acontecendo
@@ -4142,6 +4192,8 @@ export function useBoard(userId: string | null) {
         order: nextOrder(campos.date),
         seriesId: null,
         studyPlanId: null,
+        habitId: null,
+        blockId: null,
         challenging: false,
         follows: false,
         isEvent: comHora,
@@ -4613,6 +4665,8 @@ export function useBoard(userId: string | null) {
     setCancelled,
     setFollows,
     setIsEvent,
+    setContaEm,
+    setDurationMin,
     logPostponement,
     addStudyPlan,
     updateStudyPlan,

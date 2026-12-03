@@ -3,6 +3,7 @@
 import { useBoardCtx } from "./board-context";
 import { fmtHM, longLabel, todayISO } from "@/lib/date-utils";
 import { CATEGORY_LABEL, type Category } from "@/lib/types";
+import { minutosDigitados } from "@/lib/board/conta-em";
 import { taskMinutesInRange } from "@/lib/board/task-time";
 
 export function minutesForDate(
@@ -20,7 +21,7 @@ export function minutesForDate(
   const dayTasks = state.tasks.filter((t) => t.date === iso);
   const semTempoLancado = (id: string) => !state.taskTimeEntries.some((e) => e.taskId === id && e.seconds > 0);
   const pendingWithDuration = dayTasks.filter((t) => !t.done && t.durationMin && semTempoLancado(t.id)).length;
-  const doneNoDuration = dayTasks.filter((t) => t.done && !t.durationMin && semTempoLancado(t.id)).length;
+  const doneNoDuration = dayTasks.filter((t) => t.done && !minutosDigitados(t) && semTempoLancado(t.id)).length;
   const trackedMinutesFor = (item: { logs: Record<string, { checked: boolean; trackedSeconds: number }> }) => {
     const log = item.logs[iso];
     if (!log?.checked) return 0;

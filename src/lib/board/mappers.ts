@@ -103,6 +103,8 @@ export function rowToTask(row: TaskRow): Task {
     order: row.sort_order,
     seriesId: row.series_id,
     studyPlanId: row.study_plan_id,
+    habitId: row.habit_id ?? null,
+    blockId: row.block_id ?? null,
     challenging: row.challenging,
     follows: row.follows,
     isEvent: row.is_event,
@@ -134,6 +136,8 @@ export function taskToRow(t: Partial<Task> & { id: string }, userId: string): Ta
   if (t.order !== undefined) row.sort_order = t.order;
   if (t.seriesId !== undefined) row.series_id = t.seriesId;
   if (t.studyPlanId !== undefined) row.study_plan_id = t.studyPlanId;
+  if (t.habitId !== undefined) row.habit_id = t.habitId;
+  if (t.blockId !== undefined) row.block_id = t.blockId;
   if (t.isEvent !== undefined) row.is_event = t.isEvent;
   if (t.challenging !== undefined) row.challenging = t.challenging;
   if (t.follows !== undefined) row.follows = t.follows;
@@ -172,6 +176,8 @@ export function taskToInsertRow(t: Task, userId: string): TablesInsert<"tasks"> 
     sort_order: t.order,
     series_id: t.seriesId,
     study_plan_id: t.studyPlanId,
+    habit_id: t.habitId,
+    block_id: t.blockId,
     challenging: t.challenging,
     follows: t.follows,
     is_event: t.isEvent,
@@ -385,6 +391,8 @@ export function rowToSeries(row: SeriesRow): TaskSeries {
     repeat: row.repeat as Repeat,
     startDate: row.start_date,
     skippedDates: row.skipped_dates ?? [],
+    habitId: row.habit_id ?? null,
+    blockId: row.block_id ?? null,
   };
 }
 
@@ -401,6 +409,8 @@ export function seriesToInsertRow(s: TaskSeries, userId: string): TablesInsert<"
     repeat: s.repeat,
     start_date: s.startDate,
     skipped_dates: s.skippedDates,
+    habit_id: s.habitId,
+    block_id: s.blockId,
   };
 }
 
@@ -415,6 +425,8 @@ export function seriesToUpdateRow(s: Partial<TaskSeries>): TablesUpdate<"task_se
   if (s.repeat !== undefined) row.repeat = s.repeat;
   if (s.startDate !== undefined) row.start_date = s.startDate;
   if (s.skippedDates !== undefined) row.skipped_dates = s.skippedDates;
+  if (s.habitId !== undefined) row.habit_id = s.habitId;
+  if (s.blockId !== undefined) row.block_id = s.blockId;
   return row;
 }
 

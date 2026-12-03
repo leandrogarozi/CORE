@@ -1,3 +1,4 @@
+import { comTarefas } from "@/lib/board/conta-em";
 import { isFeatureEnabled, type BoardState } from "@/lib/types";
 
 /**
@@ -116,7 +117,7 @@ export function avisoDaVez(estado: Estado, agora: Date, hoje: string, historico:
   }
 
   // 5) Hábitos de hoje ainda não feitos, no fim da tarde.
-  const faltamHabitos = estado.habits.filter((h) => !h.logs[hoje]?.checked).map((h) => h.name);
+  const faltamHabitos = comTarefas(estado, "habit", estado.habits).filter((h) => !h.logs[hoje]?.checked).map((h) => h.name);
   if (hora >= 17 && !jaFoi("habitos") && estado.habits.length > 0 && faltamHabitos.length > 0) {
     return {
       id: "habitos",

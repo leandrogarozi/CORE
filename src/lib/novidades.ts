@@ -23,6 +23,13 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-03-tarefa-conta-em-habito",
+    data: "2026-12-03",
+    titulo: "Tarefa e evento agora têm Tipo",
+    corpo:
+      "Toque na categoria da tarefa e marque o Tipo, como Lazer ou Estudos (são os seus hábitos e blocos do dia a dia). Ao concluir, o dia fica marcado lá com o tempo da tarefa, sem lançar de novo.",
+  },
+  {
     id: "2026-11-14-lancar-habito-por-voz",
     data: "2026-11-14",
     titulo: "O FARO lança hábitos e lazer por voz",

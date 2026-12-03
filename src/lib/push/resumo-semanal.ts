@@ -67,7 +67,7 @@ export async function enviarResumoDaSemana(supabase: SupabaseClient<Database>, n
 async function juntarDados(supabase: SupabaseClient<Database>, userId: string, inicio: string, fim: string): Promise<{ atual: DadosDaSemana; anterior: DadosDaSemana }> {
   const desde = somaDias(inicio, -7);
   const [tarefas, tempos, estudoTarefas, habitos, marcas, diarios] = await Promise.all([
-    supabase.from("tasks").select("date").eq("user_id", userId).eq("done", true).is("deleted_at", null).gte("date", desde).lte("date", fim),
+    supabase.from("tasks").select("date, habit_id").eq("user_id", userId).eq("done", true).is("deleted_at", null).gte("date", desde).lte("date", fim),
     supabase.from("task_time_entries").select("task_id, log_date, seconds").eq("user_id", userId).gte("log_date", desde).lte("log_date", fim),
     supabase.from("tasks").select("id").eq("user_id", userId).not("study_plan_id", "is", null),
     supabase.from("habits").select("id, name").eq("user_id", userId),
@@ -85,9 +85,13 @@ async function juntarDados(supabase: SupabaseClient<Database>, userId: string, i
     const segundos = (tempos.data ?? []).filter((t) => dentro(t.log_date));
     const habitosDaSemana: Record<string, number> = {};
     for (const h of habitos.data ?? []) habitosDaSemana[h.name] = 0;
-    for (const m of marcas.data ?? []) {
-      const nome = nomeDoHabito.get(m.habit_id);
-      if (nome && dentro(m.log_date)) habitosDaSemana[nome] = (habitosDaSemana[nome] ?? 0) + 1;
+    // Um dia conta uma vez só, venha da marca no hábito ou de uma tarefa concluída que conta nele.
+    const diasMarcados = new Set((marcas.data ?? []).map((m) => `${m.habit_id}|${m.log_date}`));
+    for (const t of tarefas.data ?? []) if (t.habit_id && t.date) diasMarcados.add(`${t.habit_id}|${t.date}`);
+    for (const marca of diasMarcados) {
+      const [habitId, data] = marca.split("|");
+      const nome = nomeDoHabito.get(habitId);
+      if (nome && dentro(data)) habitosDaSemana[nome] = (habitosDaSemana[nome] ?? 0) + 1;
     }
     const dias = (diarios.data ?? []).filter((d) => dentro(d.log_date));
     return {

@@ -41,6 +41,7 @@ import {
 } from "./icons";
 import { DAY_NAMES, fmtDayMonth, fmtShortDate, fmtTempoCurto, todayISO } from "@/lib/date-utils";
 import { REMINDER_ALERT_PRESETS, minutosDoPersonalizado, rotuloDoAviso } from "@/lib/board/reminder-alerts";
+import { minutosDigitados } from "@/lib/board/conta-em";
 import { taskEntriesOf } from "@/lib/board/task-time";
 import { PostponeModal } from "./PostponeModal";
 import { ToggleSwitch } from "./ToggleSwitch";
@@ -115,7 +116,9 @@ function CategoryMenu({
   category2,
   onToggle,
   onClose,
+  taskId,
 }: {
+  taskId: string;
   anchorRect: DOMRect;
   category: Category;
   category2: Category | null;
@@ -125,6 +128,11 @@ function CategoryMenu({
   const { board } = useBoardCtx();
   const ref = useRef<HTMLDivElement>(null);
   const pos = useClampedPopoverPos(anchorRect, ref);
+  const marcado = useTipoDaTarefa(taskId);
+  const tipos = [
+    ...[...board.state.habits].sort((a, b) => a.order - b.order).map((i) => ({ id: i.id, name: i.name, habitId: i.id, blockId: null })),
+    ...[...board.state.fixedBlocks].sort((a, b) => a.order - b.order).map((i) => ({ id: i.id, name: i.name, habitId: null, blockId: i.id })),
+  ];
 
   useEffect(() => {
     function onDocPointerDown(e: MouseEvent) {
@@ -135,7 +143,7 @@ function CategoryMenu({
   }, [onClose]);
 
   return createPortal(
-    <div className="status-menu" ref={ref} style={{ top: pos.top, left: pos.left }}>
+    <div className="status-menu category-menu" ref={ref} style={{ top: pos.top, left: pos.left }}>
       {CATEGORIES.filter((c) => c !== "sem_categoria").map((c) => {
         const cfg = board.state.settings.tagColors[c];
         const order = c === category ? 1 : c === category2 ? 2 : null;
@@ -152,6 +160,24 @@ function CategoryMenu({
           </button>
         );
       })}
+      {/* Tipo: um por tarefa. São os hábitos e blocos do dia a dia, para onde vai o tempo dela. */}
+      {tipos.length > 0 && (
+        <>
+          <div className="category-menu-titulo">Tipo</div>
+          {[{ id: "", name: "Nenhum", habitId: null, blockId: null }, ...tipos].map((tipo) => (
+            <button
+              type="button"
+              key={tipo.id || "nenhum"}
+              className={"status-menu-item" + ((marcado?.id ?? "") === tipo.id ? " active" : "")}
+              aria-pressed={(marcado?.id ?? "") === tipo.id}
+              onClick={() => board.setContaEm(taskId, tipo.habitId, tipo.blockId)}
+            >
+              {tipo.name}
+              {(marcado?.id ?? "") === tipo.id && <CheckIcon />}
+            </button>
+          ))}
+        </>
+      )}
     </div>,
     document.body
   );
@@ -181,16 +207,27 @@ export function CategoryChip({ category }: { category: Category }) {
 
 // Escolha de até 2 categorias num clique só: abre um menu com todas, marcando
 // 1/2 conforme a ordem escolhida — usado na linha compacta e na edição.
+/** O hábito ou bloco marcado como tipo da tarefa, se houver. */
+function useTipoDaTarefa(taskId: string) {
+  const { board } = useBoardCtx();
+  const t = board.state.tasks.find((x) => x.id === taskId);
+  if (!t) return undefined;
+  return t.habitId ? board.state.habits.find((h) => h.id === t.habitId) : board.state.fixedBlocks.find((b) => b.id === t.blockId);
+}
+
 export function CategoryPicker({
+  taskId,
   category,
   category2,
   onChange,
 }: {
+  taskId: string;
   category: Category;
   category2: Category | null;
   onChange: (category: Category, category2: Category | null) => void;
 }) {
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const tipo = useTipoDaTarefa(taskId);
 
   function toggle(c: Category) {
     const next = categoryToggleResult(category, category2, c);
@@ -202,7 +239,7 @@ export function CategoryPicker({
       <button
         type="button"
         className="category-picker-btn"
-        title="Categorias (até 2) — clique pra escolher"
+        title="Categorias (até 2) e tipo — clique pra escolher"
         onClick={(e) => {
           e.stopPropagation();
           setAnchorRect(anchorRect ? null : e.currentTarget.getBoundingClientRect());
@@ -210,9 +247,11 @@ export function CategoryPicker({
       >
         <CategoryChipVisual category={category} />
         {category2 && <CategoryChipVisual category={category2} />}
+        {tipo && <span className="chip chip-tipo">tipo: {tipo.name}</span>}
       </button>
       {anchorRect && (
         <CategoryMenu
+          taskId={taskId}
           anchorRect={anchorRect}
           category={category}
           category2={category2}
@@ -327,6 +366,11 @@ export function TaskRow({
     }
   }
 
+  const itemQueConta = t.habitId
+    ? board.state.habits.find((h) => h.id === t.habitId)
+    : board.state.fixedBlocks.find((b) => b.id === t.blockId);
+  const semTempo = !minutosDigitados(t) && taskEntriesOf(board.state, t.id).every((e) => e.seconds <= 0);
+
   return (
     <div
       className={
@@ -397,7 +441,7 @@ export function TaskRow({
         <button type="button" className="row-title" title={t.title} onClick={() => setEditing(true)}>
           {t.title}
         </button>
-        {(t.cancelled || t.isEvent || t.client || t.challenging || t.follows || openTopics > 0 || hasReminder || t.note.trim() || hasAttachment) && (
+        {(t.cancelled || t.isEvent || (itemQueConta && t.done && semTempo) || t.client || t.challenging || t.follows || openTopics > 0 || hasReminder || t.note.trim() || hasAttachment) && (
           <span className="row-badges">
             {t.cancelled && (
               <span className="task-badge task-cancelada-badge" title="Cancelada. Saiu da agenda do Google e os convidados foram avisados.">
@@ -444,6 +488,13 @@ export function TaskRow({
               <span className="task-badge task-study-badge" title="Sessão de um plano de estudo">
                 <BookOpenIcon />
                 <span className="task-client-name">Plano de estudo</span>
+              </span>
+            )}
+            {/* Concluída sem tempo nenhum: o dia fica marcado no hábito, mas sem horas. Pergunta aqui mesmo. */}
+            {itemQueConta && t.done && semTempo && (
+              <span className="task-badge task-conta-tempo" onClick={(e) => e.stopPropagation()}>
+                <span>quanto tempo?</span>
+                <MinutesPicker minutes={null} placeholder="hh:mm" onChange={(m) => m > 0 && board.setDurationMin(t.id, m)} />
               </span>
             )}
             {t.follows && (
@@ -519,6 +570,7 @@ export function TaskRow({
           </span>
         )}
         <CategoryPicker
+          taskId={t.id}
           category={t.category}
           category2={t.category2}
           onChange={(category, category2) => board.setCategory(t.id, category, category2)}
@@ -1373,6 +1425,7 @@ export function TaskEditRow({ task: t, onDone }: { task: Task; onDone: () => voi
           </span>
           <div className="prop-value">
             <CategoryPicker
+              taskId={t.id}
               category={vals.category}
               category2={vals.category2}
               onChange={(category, category2) => setVals((v) => ({ ...v, category, category2 }))}

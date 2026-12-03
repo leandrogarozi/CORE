@@ -50,6 +50,9 @@ export interface Task {
   order: number;
   seriesId: string | null;
   studyPlanId: string | null; // sessão de um plano de estudo
+  // "Conta em": o tempo desta tarefa aparece também nesse hábito ou bloco do dia a dia (no máximo um dos dois).
+  habitId: string | null;
+  blockId: string | null;
   // Evento = compromisso com hora marcada (visita, consulta, reunião), em
   // oposição a tarefa, que é flexível e pode andar de dia. Marcação explícita:
   // quase toda tarefa tem data, então "tem data = evento" não distinguiria nada.
@@ -272,6 +275,8 @@ export interface TaskSeries {
   repeat: Repeat;
   startDate: string;
   skippedDates: string[];
+  habitId: string | null; // "Conta em", herdado pelas próximas ocorrências
+  blockId: string | null;
 }
 
 export interface DayLogEntry {

@@ -22,6 +22,7 @@ import { countOpenChecklistItems } from "@/lib/rich-text";
 import { useIaCost } from "@/lib/board/use-ia-cost";
 import { useWhatsAppCost } from "@/lib/board/use-whatsapp-cost";
 import { fmtBRL } from "@/lib/money";
+import { comTarefas } from "@/lib/board/conta-em";
 import { taskMinutesInRange } from "@/lib/board/task-time";
 import { fmtHorasMin, resumoDoSono } from "@/lib/board/sono";
 import { MoodFaceIcon, WarningIcon } from "./icons";
@@ -195,27 +196,31 @@ export function Dashboard({ abrirAtrasadas = false, onAbrirAnotacoes }: { abrirA
       if (min > 0) byCategory[item.category] = (byCategory[item.category] || 0) + min;
     }
 
-    const habitStats = s.habits
-      .map((h) => ({
+    const habitStats = comTarefas(s, "habit", s.habits)
+      .map((h, i) => ({
         id: h.id,
         name: h.name,
         category: h.category,
         min: days.reduce((sum, iso) => sum + (h.logs[iso]?.checked ? Math.round(h.logs[iso].trackedSeconds / 60) : 0), 0),
+        // Só o que foi lançado no próprio item: o tempo das tarefas já entra no total e na categoria delas.
+        proprio: minutosDoItem(s.habits[i]),
         count: days.filter((iso) => h.logs[iso]?.checked).length,
       }))
       .filter((x) => x.min > 0 || x.count > 0);
-    const blockStats = s.fixedBlocks
-      .map((b) => ({
+    const blockStats = comTarefas(s, "block", s.fixedBlocks)
+      .map((b, i) => ({
         id: b.id,
         name: b.name,
         category: b.category,
         min: days.reduce((sum, iso) => sum + (b.logs[iso]?.checked ? Math.round(b.logs[iso].trackedSeconds / 60) : 0), 0),
+        // Só o que foi lançado no próprio item: o tempo das tarefas já entra no total e na categoria delas.
+        proprio: minutosDoItem(s.fixedBlocks[i]),
         count: days.filter((iso) => b.logs[iso]?.checked).length,
       }))
       .filter((x) => x.min > 0 || x.count > 0);
 
-    const habitMinTotal = habitStats.reduce((sum, h) => sum + h.min, 0);
-    const blockMinTotal = blockStats.reduce((sum, b) => sum + b.min, 0);
+    const habitMinTotal = habitStats.reduce((sum, h) => sum + h.proprio, 0);
+    const blockMinTotal = blockStats.reduce((sum, b) => sum + b.proprio, 0);
 
     const priorityPending: Record<Priority, number> = { alta: 0, media: 0, baixa: 0 };
     s.tasks.forEach((t) => {

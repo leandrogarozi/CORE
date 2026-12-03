@@ -1,3 +1,4 @@
+import { minutosDigitados } from "@/lib/board/conta-em";
 import type { BoardState, Category } from "@/lib/types";
 
 type TimeState = Pick<BoardState, "tasks" | "taskTimeEntries">;
@@ -54,11 +55,12 @@ export function taskMinutesInRange(state: TimeState, fromISO: string, toISO: str
   }
 
   for (const t of state.tasks) {
-    if (!t.done || !t.durationMin) continue;
+    const digitado = minutosDigitados(t);
+    if (!t.done || !digitado) continue;
     if (!t.date || t.date < fromISO || t.date > toISO) continue;
     if (comTempoLancado.has(t.id)) continue;
-    typedMin += t.durationMin;
-    add(t.category, t.durationMin, t.client);
+    typedMin += digitado;
+    add(t.category, digitado, t.client);
   }
 
   return { total: loggedMin + typedMin, byCategory, byClient, loggedMin, typedMin };

@@ -8,6 +8,7 @@ import { MinutesPicker } from "./TimePicker";
 import { EditIcon, TrashIcon } from "./icons";
 import { fmtDayLabel, fmtHM, isoFromDate, todayISO, weekDatesFrom } from "@/lib/date-utils";
 import { useClampedPopoverPos } from "@/lib/board/use-clamped-popover-pos";
+import { diasDasTarefas, type DiaDasTarefas } from "@/lib/board/conta-em";
 import type { Category, DayLogEntry, RecurringItem } from "@/lib/types";
 import { CATEGORY_LABEL } from "@/lib/types";
 
@@ -153,10 +154,20 @@ function DayLogPopover({
   );
 }
 
+function DasTarefas({ dia }: { dia: DiaDasTarefas }) {
+  return (
+    <span className="day-view-note">
+      Das tarefas{dia.min > 0 ? ` (${fmtHM(dia.min)})` : " (sem tempo informado)"}: {dia.titulos.join(", ")}
+    </span>
+  );
+}
+
 function DayViewPopover({
   anchorRect,
   minutes,
   note,
+  daTarefa,
+  temLancamento,
   onEdit,
   onClear,
   onClose,
@@ -164,6 +175,8 @@ function DayViewPopover({
   anchorRect: DOMRect;
   minutes: number;
   note: string;
+  daTarefa?: DiaDasTarefas;
+  temLancamento: boolean;
   onEdit: () => void;
   onClear: () => void;
   onClose: () => void;
@@ -182,15 +195,18 @@ function DayViewPopover({
   return createPortal(
     <div className="daylog-popover day-view-popover" ref={ref} style={{ top: pos.top, left: pos.left }}>
       <div className="day-view-value">
-        <span className="day-view-time">{fmtHM(minutes)}</span>
+        <span className="day-view-time">{fmtHM((temLancamento ? minutes : 0) + (daTarefa?.min ?? 0))}</span>
         {note && <span className="day-view-note">{note}</span>}
+        {daTarefa && <DasTarefas dia={daTarefa} />}
       </div>
       <div className="edit-actions">
-        <button type="button" className="icon-btn danger-hover" title="Desmarcar" onClick={onClear}>
-          <TrashIcon />
-        </button>
+        {temLancamento && (
+          <button type="button" className="icon-btn danger-hover" title="Apagar o que foi lançado aqui" onClick={onClear}>
+            <TrashIcon />
+          </button>
+        )}
         <button type="button" className="btn btn-ghost" onClick={onEdit}>
-          <EditIcon /> Editar
+          <EditIcon /> {temLancamento ? "Editar" : "Lançar mais"}
         </button>
       </div>
     </div>,
@@ -201,6 +217,7 @@ function DayViewPopover({
 function DayEntriesPopover({
   anchorRect,
   entries,
+  daTarefa,
   noteOptions,
   onAdd,
   onRemove,
@@ -208,6 +225,7 @@ function DayEntriesPopover({
 }: {
   anchorRect: DOMRect;
   entries: DayLogEntry[];
+  daTarefa?: DiaDasTarefas;
   noteOptions: string[];
   onAdd: (note: string, minutes: number) => void;
   onRemove: (entryId: string) => void;
@@ -241,6 +259,7 @@ function DayEntriesPopover({
 
   return createPortal(
     <div className="daylog-popover entries-popover" ref={ref} style={{ top: pos.top, left: pos.left }}>
+      {daTarefa && <DasTarefas dia={daTarefa} />}
       {entries.length > 0 && (
         <div className="day-entries-list">
           {entries.map((e) => (
@@ -293,6 +312,8 @@ function RecurringRow({ kind, item, weekAnchor }: { kind: Kind; item: RecurringI
   const [dayView, setDayView] = useState<{ iso: string; rect: DOMRect } | null>(null);
   const today = todayISO();
   const weekDates = weekDatesFrom(weekAnchor);
+  // Tempo que vem das tarefas com "Conta em" neste item. Não é gravado no registro do dia: só aparece somado.
+  const dasTarefas = diasDasTarefas(board.state, kind, item.id);
 
   if (editing) {
     return <RecurringEditRow kind={kind} item={item} onDone={() => setEditing(false)} />;
@@ -331,11 +352,13 @@ function RecurringRow({ kind, item, weekAnchor }: { kind: Kind; item: RecurringI
         {weekDates.map((d) => {
           const iso = isoFromDate(d);
           const log = item.logs[iso];
-          const done = !!log?.checked;
-          const trackedMin = log ? Math.round(log.trackedSeconds / 60) : null;
+          const daTarefa = dasTarefas[iso];
+          const done = !!log?.checked || !!daTarefa;
+          const trackedMin = done ? (log?.checked ? Math.round(log.trackedSeconds / 60) : 0) + (daTarefa?.min ?? 0) : null;
           const title = [
             done && trackedMin != null ? fmtHM(trackedMin) : null,
             log?.note || null,
+            daTarefa ? daTarefa.titulos.join(", ") : null,
           ]
             .filter(Boolean)
             .join(" — ");
@@ -365,6 +388,7 @@ function RecurringRow({ kind, item, weekAnchor }: { kind: Kind; item: RecurringI
         <DayEntriesPopover
           anchorRect={dayEditor.rect}
           entries={item.logs[dayEditor.iso]?.entries ?? []}
+          daTarefa={dasTarefas[dayEditor.iso]}
           noteOptions={item.noteOptions ?? []}
           onAdd={(note, minutes) => board.addBlockLogEntry(item.id, dayEditor.iso, note, minutes)}
           onRemove={(entryId) => board.deleteBlockLogEntry(item.id, dayEditor.iso, entryId)}
@@ -376,6 +400,8 @@ function RecurringRow({ kind, item, weekAnchor }: { kind: Kind; item: RecurringI
           anchorRect={dayView.rect}
           minutes={item.logs[dayView.iso] ? Math.round(item.logs[dayView.iso].trackedSeconds / 60) : 0}
           note={item.logs[dayView.iso]?.note || ""}
+          daTarefa={dasTarefas[dayView.iso]}
+          temLancamento={!!item.logs[dayView.iso]?.checked}
           onEdit={() => {
             setDayEditor({ iso: dayView.iso, rect: dayView.rect });
             setDayView(null);
@@ -391,7 +417,11 @@ function RecurringRow({ kind, item, weekAnchor }: { kind: Kind; item: RecurringI
         <DayLogPopover
           anchorRect={dayEditor.rect}
           initialMinutes={
-            item.logs[dayEditor.iso] ? Math.round(item.logs[dayEditor.iso].trackedSeconds / 60) : item.durationMin || 0
+            item.logs[dayEditor.iso]
+              ? Math.round(item.logs[dayEditor.iso].trackedSeconds / 60)
+              : dasTarefas[dayEditor.iso]
+                ? 0
+                : item.durationMin || 0
           }
           initialNote={item.logs[dayEditor.iso]?.note || ""}
           showNote={showNote}

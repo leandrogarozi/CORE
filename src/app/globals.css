@@ -5455,3 +5455,11 @@ textarea.titulo-cresce{ display:block; resize:none; overflow:hidden; font-family
   }
   .datefield > input[type="text"]{ padding-right:44px; }
 }
+
+/* Tipo da tarefa (hábito ou bloco do dia a dia): etiqueta junto das categorias, e a pergunta de tempo quando falta. */
+.chip.chip-tipo{ border:1px dashed var(--border); background:transparent; color:var(--text-muted); white-space:nowrap; }
+.category-menu{ max-height:min(70vh, 460px); overflow-y:auto; }
+.category-menu-titulo{ border-top:1px solid var(--border); margin-top:4px; padding:8px 10px 3px; font-size:10.5px; font-weight:700; text-transform:uppercase; color:var(--text-faint); }
+.category-menu .status-menu-item svg{ width:12px; height:12px; margin-left:auto; }
+.task-badge.task-conta-tempo{ gap:4px; padding:1px 7px; border-radius:999px; border:1px solid var(--accent); font-size:10.5px; color:var(--accent); }
+.task-badge.task-conta-tempo input{ width:58px; }

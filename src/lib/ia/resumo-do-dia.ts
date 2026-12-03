@@ -1,5 +1,6 @@
 import { dateFromISO, isoAddDays } from "@/lib/date-utils";
 import { duracaoDoSonoMin, fmtHorasMin } from "@/lib/board/sono";
+import { comTarefas } from "@/lib/board/conta-em";
 import { studyPlanMath, tempoPorModulo } from "@/lib/board/study-plan";
 import { ciclosDoItem, maintenanceStatus } from "@/lib/board/maintenance";
 import { ehRemedioOuSaude, situacaoDaValidade } from "@/lib/board/dispensa";
@@ -29,6 +30,9 @@ const LIMITE_LINHAS = 25;
 type Estado = Pick<BoardState, "tasks" | "reminders" | "habits" | "fixedBlocks" | "checklists" | "dailyLogs" | "taskTimeEntries" | "studyPlans"> &
   Partial<Pick<BoardState, "maintenanceAssets" | "maintenanceItems" | "maintenanceServices" | "odometerReadings" | "pantryItems" | "pantryUsage" | "quickNotes">>;
 
+/** Hábitos e blocos já com o tempo das tarefas que contam neles ("Conta em"). */
+const comAsTarefas = (e: Estado): Estado => ({ ...e, habits: comTarefas(e, "habit", e.habits), fixedBlocks: comTarefas(e, "block", e.fixedBlocks) });
+
 const dataBr = (iso: string) => iso.split("-").reverse().slice(0, 2).join("/");
 
 function diasEntre(depois: string, antes: string): number {
@@ -39,7 +43,8 @@ function sobra(total: number, mostrados: number): string {
   return total > mostrados ? `\n  (mais ${total - mostrados} não listadas)` : "";
 }
 
-export function resumoDoDia(estado: Estado, hoje: string): string {
+export function resumoDoDia(bruto: Estado, hoje: string): string {
+  const estado = comAsTarefas(bruto);
   const linhas: string[] = [];
   const dia = DIAS[dateFromISO(hoje).getDay()];
   linhas.push(`Hoje é ${dia}, ${dataBr(hoje)}/${hoje.slice(0, 4)} (data ISO: ${hoje}).`);
@@ -276,7 +281,8 @@ const media = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.leng
  * (Leitura, Gratidão, Crossfit...), como foram tarefas, cronômetro, humor e sono nos dias COM e SEM a marca.
  * Hoje fica de fora (o dia ainda está aberto). Só entra o que tem ao menos 3 dias de cada lado.
  */
-export function cruzamentosDosPeriodos(estado: Estado, hoje: string, so: "habitos" | "blocos" = "habitos"): string {
+export function cruzamentosDosPeriodos(bruto: Estado, hoje: string, so: "habitos" | "blocos" = "habitos"): string {
+  const estado = comAsTarefas(bruto);
   const feitas = new Map<string, number>();
   for (const t of estado.tasks) if (t.done && t.date && !t.deletedAt) feitas.set(t.date, (feitas.get(t.date) ?? 0) + 1);
   const seg = new Map<string, number>();

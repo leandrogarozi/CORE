@@ -522,6 +522,8 @@ export async function criarTarefas(args: Args, repo: Repositorio, ctx: Contexto)
       order: base,
       seriesId: null,
       studyPlanId: null,
+      habitId: null,
+      blockId: null,
       challenging: false,
       follows: false,
       isEvent: comHora && tag === "reuniao",

@@ -2008,6 +2008,8 @@ export type Database = {
       }
       task_series: {
         Row: {
+          block_id: string | null
+          habit_id: string | null
           category: string
           category2: string | null
           created_at: string
@@ -2023,6 +2025,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          block_id?: string | null
+          habit_id?: string | null
           category: string
           category2?: string | null
           created_at?: string
@@ -2038,6 +2042,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          block_id?: string | null
+          habit_id?: string | null
           category?: string
           category2?: string | null
           created_at?: string
@@ -2214,6 +2220,8 @@ export type Database = {
       }
       tasks: {
         Row: {
+          block_id: string | null
+          habit_id: string | null
           category: string
           category2: string | null
           challenging: boolean
@@ -2247,6 +2255,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          block_id?: string | null
+          habit_id?: string | null
           category: string
           category2?: string | null
           challenging?: boolean
@@ -2280,6 +2290,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          block_id?: string | null
+          habit_id?: string | null
           category?: string
           category2?: string | null
           challenging?: boolean
