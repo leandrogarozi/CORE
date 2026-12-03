@@ -5525,7 +5525,9 @@ textarea.prop-campo{ resize:vertical; line-height:1.5; field-sizing:content; }
 .prop-seta{ flex:none; width:36px; height:36px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--accent); font-size:20px; line-height:1; }
 .prop-seta:disabled{ opacity:.35; }
 /* Resumo do caderno na tela do dia. */
-.prop.prop-dia{ gap:0; }
+.prop.prop-dia{ gap:0; margin-bottom:0; }
+.habits-col{ display:flex; flex-direction:column; gap:22px; min-width:0; }
+.habits-col .section{ margin-bottom:0 !important; }
 .prop-dia .section-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .prop-dia .prop-link{ margin-left:auto; font-size:12px; }
 .section-pill.prop-pill{ background:linear-gradient(135deg,#1F6B50,#6FB38A); color:#fff; border-color:transparent; }
@@ -5534,3 +5536,4 @@ textarea.prop-campo{ resize:vertical; line-height:1.5; field-sizing:content; }
 .prop-dia .habit-cell.done.afastou{ background:#C28A1E; border-color:#C28A1E; }
 .prop-editor{ display:flex; flex-direction:column; gap:8px; padding:10px; margin-bottom:8px; border-radius:12px; background:color-mix(in srgb, var(--text) 3%, transparent); }
 .prop-editor small{ font-size:12px; color:var(--text-muted); text-transform:capitalize; }
+.prop-dia .habit-strip > div + div{ border-top:1px solid var(--linha); }

@@ -312,6 +312,12 @@ function BoardShell() {
     </>
   ) : null;
 
+  // O resumo do caderno de propósito divide a coluna da direita com o Dia a Dia. Só no dia e só na conta do dono.
+  const propositoNoDia =
+    viewMode === "day" && board.state.settings.featureFlags.modo_dono === true ? (
+      <PropositoNoDia weekAnchor={weekAnchor} onAbrir={() => setViewMode("proposito")} />
+    ) : null;
+
   const habitosBlock =
     painel("panel_habitos") || painel("panel_diadia") ? (
       <>
@@ -327,6 +333,7 @@ function BoardShell() {
       <RecurringSection kind="habit" weekAnchor={weekAnchor} podeCadastrar={false} />
     </div>
 
+    <div className="habits-col">
     <div className="section">
       <div className="section-head">
         <span className="section-pill accent">Dia a Dia</span>
@@ -337,9 +344,11 @@ function BoardShell() {
       </div>
       <RecurringSection kind="block" weekAnchor={weekAnchor} podeCadastrar={false} />
     </div>
+    {propositoNoDia}
+    </div>
   </div>
       </>
-    ) : null;
+    ) : propositoNoDia;
 
   return (
     <div className={"wrap" + (wide ? " wide" : "")}>
@@ -661,9 +670,6 @@ function BoardShell() {
                 </>
               )}
               {habitosBlock}
-              {viewMode === "day" && board.state.settings.featureFlags.modo_dono === true && (
-                <PropositoNoDia weekAnchor={weekAnchor} onAbrir={() => setViewMode("proposito")} />
-              )}
             </div>
           )}
 

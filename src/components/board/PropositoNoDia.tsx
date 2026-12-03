@@ -28,6 +28,8 @@ export function PropositoNoDia({ weekAnchor, onAbrir }: { weekAnchor: Date; onAb
         <span className="prop-falta">{faltam ? `falta${faltam > 1 ? "m" : ""} ${faltam} hoje` : "hoje está em dia"}</span>
         <button type="button" className="prop-link" onClick={onAbrir}>Abrir o caderno</button>
       </div>
+      <div className="hint-text">O que se preenche todo dia no seu caderno. Toque no dia para escrever.</div>
+      <div className="habit-strip">
       {LINHAS.map((l) => (
         <div key={l.id}>
           <div className="habit-row">
@@ -88,6 +90,7 @@ export function PropositoNoDia({ weekAnchor, onAbrir }: { weekAnchor: Date; onAb
           )}
         </div>
       ))}
+      </div>
     </div>
   );
 }
