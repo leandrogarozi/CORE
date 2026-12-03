@@ -35,6 +35,8 @@ export interface PedidoDeConversa {
   anthropic: Pick<Anthropic, "messages">;
   sistema: string;
   mensagens: MensagemDaConversa[];
+  /** Ferramentas além das de todo mundo (hoje, o Mapa de Propósito do dono). */
+  ferramentasExtras?: Anthropic.Tool[];
   registrarGasto: (g: Gasto) => Promise<void>;
 }
 
@@ -74,7 +76,7 @@ export async function iniciarConversa(p: PedidoDeConversa): Promise<ResultadoDaC
     max_tokens: MAX_TOKENS_DA_RESPOSTA,
     system: p.sistema,
     messages: p.mensagens,
-    tools: FERRAMENTAS_DO_FARO,
+    tools: [...FERRAMENTAS_DO_FARO, ...(p.ferramentasExtras ?? [])],
     // Conversa de rotina não precisa de raciocínio longo: esforço baixo é mais
     // rápido e barato. Sem "thinking": o modelo decide sozinho (adaptativo).
     output_config: { effort: "low" },

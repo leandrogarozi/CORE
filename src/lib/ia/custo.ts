@@ -9,12 +9,12 @@
 
 export const MODELO_DA_IA = "claude-sonnet-5-5";
 
-/** Dólares por MILHÃO de tokens (tabela de 06/10/2026). */
+/** Dólares por MILHÃO de tokens (tabela conferida em 03/12/2026). */
 export const PRECOS_POR_MILHAO: Record<
   string,
   { entrada: number; saida: number; cacheLeitura: number; cacheEscrita: number }
 > = {
-  "claude-sonnet-5-5": { entrada: 2, saida: 10, cacheLeitura: 0.2, cacheEscrita: 2.5 },
+  "claude-sonnet-5-5": { entrada: 2, saida: 10, cacheLeitura: 0.1, cacheEscrita: 2.5 },
 };
 
 export interface UsoDeTokens {

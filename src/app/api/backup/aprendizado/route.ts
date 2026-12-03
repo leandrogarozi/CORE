@@ -7,6 +7,7 @@ import { rowToBirthday, rowToBook, rowToKnowledgeItem, rowToMetanoiaFrase, rowTo
 import { AREAS_PADRAO, arquivosDoBackup, ehAreaDeBackup } from "@/lib/learning-export";
 import { conhecimentoParaExportar } from "@/lib/conhecimento";
 import { arquivoDoResumo } from "@/lib/ia/resumo";
+import { arquivosDoMapa, type Colecao, type Dados } from "@/lib/proposito";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -87,6 +88,11 @@ export async function GET(req: NextRequest) {
   // O resumo "O que o FARO sabe sobre você" acompanha a área Conhecendo você.
   const resumo = config.data?.faro_resumo?.trim();
   if (resumo && areas.includes("conhecendo")) arquivos.push(arquivoDoResumo(resumo, config.data?.faro_resumo_em ?? null));
+
+  // Mapa de Propósito (quando a pessoa tem um): pasta própria, com os dados, o que mudou e a estrutura.
+  const mapa = await supabase.from("proposito_docs").select("colecao, doc_id, dados, updated_at").eq("user_id", usuario).range(0, 4999);
+  if (mapa.error) return NextResponse.json({ error: mapa.error.message }, { status: 500 });
+  arquivos.push(...arquivosDoMapa((mapa.data ?? []).map((l) => ({ colecao: l.colecao as Colecao, docId: l.doc_id, dados: l.dados as Dados, atualizadoEm: l.updated_at }))));
 
   const zip = new JSZip();
   for (const a of arquivos) zip.file(a.nome, a.conteudo);

@@ -680,6 +680,12 @@ export type Database = {
         }
         Relationships: []
       }
+      proposito_docs: {
+        Row: { id: string; user_id: string; colecao: string; doc_id: string; dados: Json; created_at: string; updated_at: string }
+        Insert: { id?: string; user_id: string; colecao: string; doc_id: string; dados?: Json; created_at?: string; updated_at?: string }
+        Update: { id?: string; user_id?: string; colecao?: string; doc_id?: string; dados?: Json; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
       pantry_usage: {
         Row: {
           at: string

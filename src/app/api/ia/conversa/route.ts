@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { MODELO_DA_IA, limitesDaIa, inicioDoMesISO } from "@/lib/ia/custo";
 import { prepararMensagens, sistemaDaConversa } from "@/lib/ia/conversa";
 import { iniciarConversa } from "@/lib/ia/servidor";
+import { FERRAMENTA_DO_MAPA } from "@/lib/ia/ferramentas";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -56,9 +57,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ erro: "teto", gasto, teto }, { status: 429 });
   }
 
+  const dono = (config?.feature_flags as Record<string, boolean> | null)?.modo_dono === true;
   const resultado = await iniciarConversa({
     anthropic: new Anthropic({ apiKey: chave }),
-    sistema: sistemaDaConversa(resumo, config?.preferred_name, [...mensagens].reverse().find((m) => m.role === "user")?.content),
+    sistema:
+      sistemaDaConversa(resumo, config?.preferred_name, [...mensagens].reverse().find((m) => m.role === "user")?.content) +
+      (dono ? "\n\nMAPA DE PROPÓSITO: se o que ele contar ou perguntar render algo para o mapa (ganho, gratidão, quem é ou quer ser, ato do dia, estudo, aproximou ou afastou), responda normalmente e chame também mapa_de_proposito: o cartão pergunta sim ou não. Só quando couber de verdade." : ""),
+    ferramentasExtras: dono ? [FERRAMENTA_DO_MAPA] : [],
     mensagens,
     registrarGasto: async (g) => {
       const { error } = await servico.from("ia_uso").insert({

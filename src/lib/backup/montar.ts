@@ -40,6 +40,7 @@ export const TABELAS = [
   "pantry_items",
   "pantry_usage",
   "quick_notes",
+  "proposito_docs",
   "diet_meals",
   "study_plans",
   "maintenance_assets",

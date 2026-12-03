@@ -9,6 +9,7 @@ import {
 import { conhecimentoParaExportar, rotuloDoTipo, TIPOS_DE_CONHECIMENTO } from "@/lib/conhecimento";
 import type { KnowledgeItem, Synapse, SynapsePart } from "@/lib/types";
 import { FERRAMENTAS_DE_ESCRITA, ehFerramentaDeEscrita, dataPorExtenso, type Resposta } from "./faro-escrita";
+import { FERRAMENTAS_DO_MAPA, INSTRUCOES_DO_MAPA, ehFerramentaDoMapa } from "./faro-mapa";
 
 /**
  * Conector FARO: um servidor MCP (Model Context Protocol) que deixa a IA do
@@ -517,7 +518,9 @@ export async function responderMensagem(
   agora: Date,
   versao: string,
   // Sem isso o conector fica só de leitura (é o que os testes antigos esperam).
-  escrever?: (nome: string, args: Record<string, unknown>) => Promise<Resposta>
+  escrever?: (nome: string, args: Record<string, unknown>) => Promise<Resposta>,
+  // Mapa de Propósito: a rota só passa para a conta do dono.
+  mapa?: (nome: string, args: Record<string, unknown>) => Promise<Resposta>
 ): Promise<object | null> {
   const ehNotificacao = msg.id === undefined || msg.id === null;
   if (!msg || typeof msg.method !== "string") return ehNotificacao ? null : falha(msg?.id, -32600, "Requisição inválida");
@@ -530,20 +533,21 @@ export async function responderMensagem(
         protocolVersion: VERSOES_ACEITAS.includes(pedida) ? pedida : VERSAO_DO_PROTOCOLO,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "faro", title: "FARO", version: versao },
-        instructions: neutro(`${INSTRUCOES}\n\nHoje é ${dataPorExtenso(hojeNoBrasil(agora))} (horário de Brasília).`),
+        instructions: neutro(`${INSTRUCOES}${mapa ? "\n\n" + INSTRUCOES_DO_MAPA : ""}\n\nHoje é ${dataPorExtenso(hojeNoBrasil(agora))} (horário de Brasília).`),
       });
     }
     case "ping":
       return resultado(msg.id, {});
     case "tools/list":
-      const todas = escrever ? [...FERRAMENTAS, ...FERRAMENTAS_DE_ESCRITA] : FERRAMENTAS;
+      const todas = [...FERRAMENTAS, ...(escrever ? FERRAMENTAS_DE_ESCRITA : []), ...(mapa ? FERRAMENTAS_DO_MAPA : [])];
       return resultado(msg.id, { tools: JSON.parse(neutro(JSON.stringify(todas))) });
     case "tools/call": {
       const nome = typeof msg.params?.name === "string" ? msg.params.name : "";
       const args = (msg.params?.arguments ?? {}) as Record<string, unknown>;
-      if (escrever && ehFerramentaDeEscrita(nome)) {
+      const gravar = mapa && ehFerramentaDoMapa(nome) ? mapa : escrever && ehFerramentaDeEscrita(nome) ? escrever : null;
+      if (gravar) {
         try {
-          const { texto, erro } = await escrever(nome, args);
+          const { texto, erro } = await gravar(nome, args);
           return resultado(msg.id, { content: [{ type: "text", text: texto }], isError: !!erro });
         } catch (e) {
           return resultado(msg.id, {

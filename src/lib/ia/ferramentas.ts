@@ -1,5 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { MOOD_EMOTIONS } from "@/lib/mood";
+import { CADERNOS, montarRegistro, type Caderno } from "@/lib/proposito";
 
 /**
  * O que o FARO sabe FAZER por voz ou texto. A IA só PROPÕE: a ação volta para a
@@ -12,6 +13,7 @@ import { MOOD_EMOTIONS } from "@/lib/mood";
  */
 
 export type AcaoProposta =
+  | { tipo: "mapa_de_proposito"; caderno: Caderno; texto: string; titulo: string | null; categoria: string | null; perguntas: string | null; data: string | null }
   | { tipo: "criar_lembrete"; titulo: string; data: string; hora: string; observacao: string | null; whatsapp: boolean }
   | {
       tipo: "criar_tarefa";
@@ -77,6 +79,24 @@ export type AcaoProposta =
       diasDaSemana: number[] | null;
       redistribuir: boolean;
     };
+
+/** Só entra para a conta do dono (a rota da conversa decide). O cartão na tela é o "sim ou não". */
+export const FERRAMENTA_DO_MAPA: Anthropic.Tool = {
+  name: "mapa_de_proposito",
+  description:
+    "Atualiza o MAPA DE PROPÓSITO. Use quando ele pedir, ou quando o que ele contar couber no mapa: conquista, elogio recebido ou ficha que caiu (ganho), gratidão, algo sobre quem é ou quer ser (identidade), mudança ou decisão sobre o propósito (linha_do_tempo), ato do dia, estudo, ou se o dia aproximou ou afastou do propósito (noite). Pode ir junto de outra ferramenta. Nada de saúde.",
+  input_schema: {
+    type: "object",
+    properties: {
+      caderno: { type: "string", enum: [...CADERNOS] },
+      texto: { type: "string", description: "Nas palavras dele, sem inventar." },
+      titulo: { type: "string", description: "Só ganho: título curto." },
+      categoria: { type: "string", description: "ganho: ganho | feedback | ficha. identidade: sou | quero. noite: aproximou | afastou." },
+      data: { type: "string", description: "AAAA-MM-DD; omita se for hoje." },
+    },
+    required: ["caderno"],
+  },
+};
 
 export const FERRAMENTAS_DO_FARO: Anthropic.Tool[] = [
   {
@@ -448,6 +468,19 @@ export type ResultadoDaValidacao = { ok: true; acao: AcaoProposta } | { ok: fals
 export function validarAcao(nome: string, entrada: unknown): ResultadoDaValidacao {
   const e = (entrada && typeof entrada === "object" ? entrada : {}) as Record<string, unknown>;
   switch (nome) {
+    case "mapa_de_proposito": {
+      const acao = {
+        tipo: "mapa_de_proposito" as const,
+        caderno: e.caderno as Caderno,
+        texto: texto(e.texto, 4000) ?? "",
+        titulo: texto(e.titulo, 160),
+        categoria: texto(e.categoria, 20),
+        perguntas: texto(e.perguntas, 80),
+        data: dataValida(e.data),
+      };
+      const r = montarRegistro({ ...acao, tipo: acao.categoria }, acao.data ?? "2000-01-01", "previa");
+      return "erro" in r ? { ok: false, motivo: r.erro } : { ok: true, acao };
+    }
     case "criar_lembrete": {
       const titulo = texto(e.titulo, 200);
       const data = dataValida(e.data);
@@ -681,6 +714,10 @@ const NOMES_DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 /** A frase do cartão de confirmação: o que VAI acontecer se ele aceitar. */
 export function descreverAcao(a: AcaoProposta): string {
   switch (a.tipo) {
+    case "mapa_de_proposito": {
+      const nomes: Record<Caderno, string> = { ganho: "caderno de ganhos", gratidao: "caderno de gratidão", identidade: "Quem eu sou (para confirmar)", linha_do_tempo: "linha do tempo", ato_do_dia: "ato do dia", estudo: "estudo do dia", noite: "pergunta da noite" };
+      return `Atualizar no Mapa de Propósito? ${nomes[a.caderno]}${a.categoria ? ` (${a.categoria})` : ""}${a.texto ? `: ${a.texto.length > 160 ? a.texto.slice(0, 157) + "…" : a.texto}` : ""}`;
+    }
     case "criar_lembrete":
       return `Criar lembrete: ${a.titulo}, em ${dataBr(a.data)} às ${a.hora}${a.whatsapp ? ", avisando também no WhatsApp" : ""}`;
     case "criar_tarefa":

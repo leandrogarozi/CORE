@@ -14,8 +14,19 @@ import {
 import { arquivoDoConhecimento } from "@/lib/learning-export";
 import { baixarTexto, soONome } from "@/lib/baixar";
 import type { KnowledgeItem } from "@/lib/types";
+
+/** Para onde vai, no Mapa de Propósito, cada tipo aprovado que costuma caber lá. Os outros tipos não perguntam. */
+const VAI_PARA_O_MAPA: Record<string, { caderno: Caderno; tipo?: string; nome: string }> = {
+  perfil: { caderno: "identidade", tipo: "sou", nome: "Quem eu sou" },
+  valor: { caderno: "identidade", tipo: "sou", nome: "Quem eu sou" },
+  objetivo: { caderno: "identidade", tipo: "quero", nome: "Quem eu quero ser" },
+  decisao: { caderno: "linha_do_tempo", nome: "a linha do tempo" },
+  aprendizado: { caderno: "ganho", tipo: "ficha", nome: "o caderno de ganhos, como ficha que caiu" },
+};
 import { TutorialLink } from "./TutorialLink";
 import { ConectarIAFaixa } from "./ConectarIA";
+import { registrarNoMapa } from "@/lib/board/use-proposito";
+import type { Caderno } from "@/lib/proposito";
 
 type ResumoGuardado = { resumo: string | null; em: string | null };
 
@@ -188,6 +199,23 @@ function ItemCard({ item }: { item: KnowledgeItem }) {
     board.updateKnowledge(item.id, { titulo: titulo.trim() || item.titulo, conteudo });
   }
 
+  function aprovar() {
+    board.approveKnowledge([item.id]);
+    const destino = board.state.settings.featureFlags.modo_dono === true ? VAI_PARA_O_MAPA[item.tipo] : undefined;
+    if (!destino) return;
+    askConfirm(
+      `"${item.titulo}" também vai para o Mapa de Propósito, em ${destino.nome}?`,
+      () => {
+        const texto = destino.caderno === "ganho" ? item.conteudo : item.titulo;
+        void registrarNoMapa({ caderno: destino.caderno, tipo: destino.tipo, titulo: item.titulo, texto, fonte: "Conhecendo você" }).then((r) => {
+          if (!r.ok) window.alert(r.mensagem);
+        });
+      },
+      <CheckIcon />,
+      { titulo: "Mapa de Propósito", botao: "Sim, mandar", perigo: false }
+    );
+  }
+
   function baixar() {
     const a = arquivoDoConhecimento(conhecimentoParaExportar(item));
     baixarTexto(soONome(a.nome), a.conteudo);
@@ -224,7 +252,7 @@ function ItemCard({ item }: { item: KnowledgeItem }) {
         {item.status === "aprovado" && <span className="know-pill-aprovado">aprovado</span>}
         <span className="know-acoes">
           {item.status !== "aprovado" && (
-            <button type="button" className="btn btn-ghost know-aprovar" onClick={() => board.approveKnowledge([item.id])}>
+            <button type="button" className="btn btn-ghost know-aprovar" onClick={aprovar}>
               <CheckIcon /> {antes ? "Aprovar e substituir" : "Aprovar"}
             </button>
           )}

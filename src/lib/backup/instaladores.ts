@@ -171,6 +171,10 @@ aprendizado() {
   while IFS= read -r -d '' f; do
     rel=$(printf '%s' "$f" | sed "s|^$dir/||")
     alvo="$DESTINO_APR/$rel"
+    # Quem pôs DESTINO_MAPA no arquivo "config" recebe o Mapa de Propósito direto naquela pasta.
+    if [ -n "$DESTINO_MAPA" ]; then
+      case "$rel" in "Mapa de Prop"*/*) alvo="$DESTINO_MAPA/$(printf '%s' "$rel" | sed 's|^[^/]*/||')" ;; esac
+    fi
     n=$((n+1))
     mkdir -p "$(dirname "$alvo")" 2>>"$LOG"
     if [ ! -f "$alvo" ] || ! cmp -s "$f" "$alvo"; then

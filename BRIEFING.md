@@ -35,6 +35,15 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 
 **Como retomar uma conversa nova:** ler este quadro, o `DESIGN.md` (padrão do celular) e as últimas entradas do `BRIEFING.md` (procurar "01/11"). Os pedidos do Leandro costumam chegar por **print do iPhone**; responder mostrando o resultado numa página de teste a 390 px e subir.
 
+## 03/12/2026 — Mapa de Propósito dentro do FARO (só a conta do dono)
+
+- **Tela ainda não publicada:** esperando o dono aprovar o desenho (regra: layout se mostra antes). Botão **Propósito** ao lado de Dashboard, visível só com `modo_dono`. Mesmas abas do painel online; dados no mesmo formato (coleção + id + dados) na tabela `proposito_docs` (`docs/sql/faro_proposito.sql`).
+- Dados do painel entram por **Dados e IA > Trazer os dados do painel** (colar o backup JSON). Não sobrescreve o que já existe.
+- Cada mudança pede a cópia no Drive: pasta `Mapa de Propósito/` com `mapa-dados.json`, `O que mudou.md`, `Estrutura e layout.md`, cadernos em Markdown e as instruções para a IA atualizar o painel. `DESTINO_MAPA` no `config` do script do Mac grava direto numa pasta escolhida.
+- A pergunta "atualizar no Mapa de Propósito?" aparece no assistente (cartão), no conector (`faro_ler_mapa`, `faro_gravar_no_mapa`) e ao aprovar item em Conhecendo você.
+- Mudou tela ou campo do caderno: registrar em `MUDANCAS_DE_LAYOUT` (`src/lib/proposito.ts`).
+- **Ainda não liberar para as pessoas** (decisão do dono). Quando estiver alinhado: liberar o módulo, escrever no Como usar e nas Novidades, e tornar genéricos os textos das abas. Falta depois: painel online lendo direto do FARO; visão positiva de futuro.
+
 ## 03/12/2026 — "Tipo" da tarefa: tarefa ou evento soma no hábito
 
 - Pedido do Leandro: marcar a tarefa ou evento como lazer, estudo etc. e o tempo ir para o hábito do dia.
@@ -5466,7 +5475,7 @@ Caso mais simples, já automático: **tipo novo dentro de "Conhecendo você"** (
 - **Conversa:** clicar no mascote abre a conversa por texto, com resposta em fluxo. Rota `POST /api/ia/conversa` (precisa estar logado). Esforço `low`, `max_tokens` 1024, até 12 mensagens de contexto.
 - **O que a IA enxerga** (`src/lib/ia/resumo-do-dia.ts`): tarefas de hoje, atrasadas, backlog (só a contagem), lembretes (sem remédio e sem refeição), hábitos e blocos fixos, amanhã. **Fica de fora:** saúde e medicamentos (tratamento, dieta, sono, água, humor). A IA não cria nem muda nada ainda.
 - **Custo e teto:** tabela `ia_uso` (só o servidor grava; o usuário só lê; uma linha por resposta, com tokens, dólar e real). Teto mensal `settings.ia_monthly_cap_brl` (padrão R$ 20, editável em Configurações → Custo da IA): o servidor soma o mês e **bloqueia ao chegar**. Dólar: usa o campo "Dólar" do Custo do WhatsApp. Painel em Configurações e cartão no Dashboard.
-- **Preço usado:** Sonnet 5.5, US$ 2 entrada / US$ 10 saída por milhão de tokens (tabela de 06/10/2026); cache leitura 0,20 e escrita 2,50.
+- **Preço usado:** Sonnet 5.5, US$ 2 entrada / US$ 10 saída por milhão de tokens (tabela conferida em 03/12/2026); cache leitura 0,10 (antes 0,20) e escrita 2,50.
 - **Decisão técnica:** sem "fallbacks" do servidor (reencaminhar recusa para outro modelo): o custo da recusa seria cobrado em outro modelo e o teto deixaria de ser exato. Recusa vira a mensagem "Não consegui responder a essa".
 - **Limites conhecidos:** se a conexão cair no meio de uma resposta, o gasto parcial não é gravado (o painel pode subestimar um pouco). O gasto é gravado mesmo se ele fechar a tela depois de enviar.
 - **Próximas fatias** (cada uma só depois do teste da anterior): 2 = ações com OK (criar lembrete/tarefa); 3 = avisos espontâneos e frases; 4 = o FARO que o conhece (resumo mantido + "O que o FARO sabe sobre mim"). A IA da fatia 4 pode usar o "Conhecendo você" como base.

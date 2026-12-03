@@ -5,6 +5,7 @@ import { BellIcon, BoltIcon, CommentIcon, LinkIcon,
   ArchiveIcon, EditIcon, BookOpenIcon, BookIcon, GiftIcon, CarIcon, CartIcon, ChartIcon, ChecklistIcon, FolderIcon, HomeIcon, MealIcon, PillIcon, RtQuoteIcon, SettingsIcon, TrashIcon, UserIcon, UsersGroupIcon } from "./icons";
 
 export type ViewMode =
+  | "proposito"
   | "day"
   | "week"
   | "dashboard"

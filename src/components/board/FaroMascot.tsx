@@ -14,6 +14,7 @@ import { descreverAcao, type AcaoProposta } from "@/lib/ia/ferramentas";
 import { executarAcao } from "@/lib/ia/executar";
 import { resumoDeFeedbacks, type FeedbackDoDono } from "@/lib/ia/feedbacks";
 import type { EventoDaConversa } from "@/lib/ia/servidor";
+import { registrarNoMapa } from "@/lib/board/use-proposito";
 
 function greetingMessage(mood: number | null | undefined, nome?: string | null): string {
   const quem = nome?.trim() ? `, ${nome.trim()}` : "";
@@ -296,6 +297,7 @@ export function FaroMascot({ comDock = false }: { comDock?: boolean }) {
       cartao.acao,
       {
         checklists: board.state.checklists,
+        gravarNoMapa: ehDono ? registrarNoMapa : undefined,
         addReminder: board.addReminder,
         addTask: board.addTask,
         updateChecklist: board.updateChecklist,

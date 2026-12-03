@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { rowToKnowledgeItem, rowToSynapse, rowToSynapsePart } from "@/lib/board/mappers";
 import { hojeNoBrasil, responderMensagem, type AcervoDoFaro } from "@/lib/conector/faro-mcp";
-import { executarEscrita, type Repositorio } from "@/lib/conector/faro-escrita";
+import { executarEscrita, type Repositorio, type Resposta } from "@/lib/conector/faro-escrita";
+import { executarNoMapa, type RepositorioDoMapa } from "@/lib/conector/faro-mapa";
+import type { Colecao, Dados } from "@/lib/proposito";
+import type { Json } from "@/lib/database.types";
 import { enviarPushAoUsuario } from "@/lib/push/enviar";
 import {
   birthdayToInsertRow,
@@ -66,6 +69,25 @@ async function carregarAcervo(usuario: string): Promise<AcervoDoFaro> {
     sinapses: (sinapses.data ?? []).map(rowToSynapse),
     partes: (partes.data ?? []).map(rowToSynapsePart),
     conhecimento: (conhecimento.data ?? []).map(rowToKnowledgeItem),
+  };
+}
+
+function repositorioDoMapa(usuario: string): RepositorioDoMapa {
+  const supabase = createServiceClient();
+  return {
+    async ler() {
+      const { data, error } = await supabase.from("proposito_docs").select("colecao, doc_id, dados, updated_at").eq("user_id", usuario).range(0, 4999);
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((l) => ({ colecao: l.colecao as Colecao, docId: l.doc_id, dados: l.dados as Dados, atualizadoEm: l.updated_at }));
+    },
+    async gravar(colecao, docId, dados) {
+      const { error } = await supabase
+        .from("proposito_docs")
+        .upsert({ user_id: usuario, colecao, doc_id: docId, dados: dados as Json, updated_at: new Date().toISOString() }, { onConflict: "user_id,colecao,doc_id" });
+      if (error) throw new Error(error.message);
+      // Pede a cópia nova no Drive (sem backup ligado, não faz nada).
+      await supabase.from("backup_status").update({ aprendizado_pedido_em: new Date().toISOString() }).eq("user_id", usuario).not("token", "is", null);
+    },
   };
 }
 
@@ -259,9 +281,9 @@ export async function POST(req: NextRequest, { params }: Contexto) {
   const agora = new Date();
   const lote = Array.isArray(corpo) ? corpo : [corpo];
   const repo = repositorioDe(usuario);
-  const escrever = async (nome: string, args: Record<string, unknown>) => {
+  const avisando = async (executar: () => Promise<Resposta>) => {
     usouFerramenta = true;
-    const r = await executarEscrita(nome, args, repo, { hoje: hojeNoBrasil(agora), novoId: () => crypto.randomUUID() });
+    const r = await executar();
     // Tudo que a IA grava no FARO avisa o Leandro. Falha no aviso nunca desfaz nem esconde a gravação.
     if (r.aviso) {
       // A caixa de avisos do app (sininho da home): fica até ele ler, mesmo que o push se perca.
@@ -280,7 +302,16 @@ export async function POST(req: NextRequest, { params }: Contexto) {
     }
     return r;
   };
-  const respostas = (await Promise.all(lote.map((m) => responderMensagem(m, carregar, agora, "1.1.0", escrever)))).filter(
+  const escrever = (nome: string, args: Record<string, unknown>) =>
+    avisando(() => executarEscrita(nome, args, repo, { hoje: hojeNoBrasil(agora), novoId: () => crypto.randomUUID() }));
+  // Mapa de Propósito: por enquanto só na conta do dono.
+  const { data: cfg } = await createServiceClient().from("settings").select("feature_flags").eq("user_id", usuario).maybeSingle();
+  const mapa =
+    (cfg?.feature_flags as Record<string, boolean> | null)?.modo_dono === true
+      ? (nome: string, args: Record<string, unknown>) =>
+          avisando(() => executarNoMapa(nome, args, repositorioDoMapa(usuario), hojeNoBrasil(agora), () => crypto.randomUUID().slice(0, 12)))
+      : undefined;
+  const respostas = (await Promise.all(lote.map((m) => responderMensagem(m, carregar, agora, "1.2.0", escrever, mapa)))).filter(
     (r): r is object => r !== null
   );
   if (usouFerramenta) await registrarUso(usuario).catch(() => {});

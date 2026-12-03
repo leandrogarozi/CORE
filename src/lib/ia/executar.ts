@@ -2,6 +2,7 @@ import type { Birthday, RecurringItem, Checklist, MaintenanceAsset, MaintenanceI
 import { acharUmItemPeloNome, aposAjuste, aposComprar, ehRemedioOuSaude, lembreteDeCompraPendente } from "@/lib/board/dispensa";
 import { descreverAcao, duracaoCurta, validarAcao, type AcaoProposta } from "./ferramentas";
 import { fmtBRL } from "@/lib/money";
+import type { PedidoDeRegistro } from "@/lib/proposito";
 import { acharFeedback, type FeedbackDoDono } from "./feedbacks";
 
 /**
@@ -12,6 +13,8 @@ import { acharFeedback, type FeedbackDoDono } from "./feedbacks";
  * última porta antes do banco e não confia em ninguém.
  */
 export interface QuadroParaAcoes {
+  /** Só o dono tem o Mapa de Propósito. */
+  gravarNoMapa?: (pedido: PedidoDeRegistro) => Promise<ResultadoDaExecucao>;
   checklists: Checklist[];
   addReminder: (titulo: string, data: string | null, hora: string | null, opts?: { alertMinutesBefore?: number | null; whatsapp?: boolean }) => Promise<boolean>;
   addTask: (
@@ -144,6 +147,9 @@ export async function executarAcao(acaoBruta: AcaoProposta, quadro: QuadroParaAc
   const acao = v.acao;
 
   switch (acao.tipo) {
+    case "mapa_de_proposito":
+      if (!quadro.gravarNoMapa) return { ok: false, mensagem: "O Mapa de Propósito não está disponível nesta conta." };
+      return quadro.gravarNoMapa({ caderno: acao.caderno, texto: acao.texto, titulo: acao.titulo, tipo: acao.categoria, perguntas: acao.perguntas, data: acao.data, fonte: "assistente do FARO" });
     case "criar_lembrete": {
       const ok = await quadro.addReminder(acao.titulo, acao.data, acao.hora, acao.whatsapp ? { alertMinutesBefore: 0, whatsapp: true } : { whatsapp: false });
       return ok ? { ok: true, mensagem: "Lembrete criado." } : { ok: false, mensagem: "Não consegui criar o lembrete." };
@@ -413,6 +419,8 @@ export async function executarAcao(acaoBruta: AcaoProposta, quadro: QuadroParaAc
 /** A ação já validada volta ao formato de entrada da ferramenta, para passar de novo pelo mesmo validador. */
 function converterParaEntrada(a: AcaoProposta): Record<string, unknown> {
   switch (a.tipo) {
+    case "mapa_de_proposito":
+      return { ...a };
     case "criar_lembrete":
       return { titulo: a.titulo, data: a.data, hora: a.hora, observacao: a.observacao ?? undefined, no_whatsapp: a.whatsapp };
     case "criar_tarefa":
