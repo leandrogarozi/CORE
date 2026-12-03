@@ -22,8 +22,8 @@ import {
   type Dados,
   type EstadoDoMapa,
 } from "@/lib/proposito";
-import { comTarefas } from "@/lib/board/conta-em";
-import { fmtHM, todayISO } from "@/lib/date-utils";
+import { EstudoDoDia, useEstudoSincronizado } from "./EstudoDoDia";
+import { todayISO } from "@/lib/date-utils";
 
 type Salvar = (colecao: Colecao, docId: string, campos: Dados) => void;
 type Item = EstadoDoMapa["ganhos"][number];
@@ -119,10 +119,7 @@ function Hoje({ e, salvar }: Tela) {
   const dia: Dados = e.diario.find((d) => d.id === hoje) ?? {};
   const gratidaoDeHoje = e.gratidao.filter((g) => g.iso === hoje);
   const ultimos = e.diario.filter((d) => d.id !== hoje).sort((a, b) => b.id.localeCompare(a.id)).slice(0, 7);
-  const estudo = comTarefas(board.state, "habit", board.state.habits.filter((h) => /estud/i.test(h.name))).reduce(
-    (s, h) => s + (h.logs[hoje]?.checked ? Math.round(h.logs[hoje].trackedSeconds / 60) : 0),
-    0
-  );
+  useEstudoSincronizado(e.diario, [hoje], salvar, true);
 
   function agradecer(v: string) {
     const r = montarRegistro({ caderno: "gratidao", texto: v }, hoje, sufixoNovo());
@@ -148,14 +145,10 @@ function Hoje({ e, salvar }: Tela) {
       <Cartao titulo="Ato do dia" ajuda="Um momento em que usei meu talento a serviço de alguém.">
         <Campo rotulo="Ato do dia" valor={dia.ato} dica="Hoje eu…" onGravar={(v) => salvar("diario", hoje, { ato: v })} />
       </Cartao>
-      <Cartao titulo="Estudo" ajuda={estudo ? `No FARO hoje: ${fmtHM(estudo)} de estudo.` : "15 minutos nas leituras."}>
-        <label className="prop-check">
-          <input type="checkbox" checked={!!dia.estudo} onChange={(ev) => salvar("diario", hoje, { estudo: ev.target.checked })} />
-          Fiz meus 15 minutos hoje
-        </label>
-        <Campo rotulo="O que estudei" valor={dia.estudoNota} dica="O que li ou percebi (opcional)" linhas={2} onGravar={(v) => salvar("diario", hoje, { estudoNota: v })} />
+      <Cartao titulo="Estudo" ajuda="O mesmo estudo dos seus hábitos: marcou num lugar, vale no outro.">
+        <EstudoDoDia iso={hoje} dia={dia} salvar={salvar} />
       </Cartao>
-      <Cartao titulo="Pergunta da noite" ajuda="O que fiz hoje aproximou ou afastou do meu propósito?">
+      <Cartao titulo="Pergunta da noite" ajuda="O que fiz hoje aproximou ou afastou do meu propósito? Responda quando fizer sentido.">
         <div className="note-options-chips idea-filter">
           {(["aproximou", "afastou"] as const).map((n) => (
             <Escolha key={n} ativo={dia.noite === n} onClick={() => salvar("diario", hoje, { noite: n })}>

@@ -5539,4 +5539,7 @@ textarea.prop-campo{ resize:vertical; line-height:1.5; field-sizing:content; }
 .prop-dia .habit-cell.done.afastou{ background:#C28A1E; border-color:#C28A1E; }
 .prop-dia > div + div{ border-top:1px solid var(--linha); }
 .prop-editor{ display:flex; flex-direction:column; gap:8px; padding:10px; margin-bottom:8px; border-radius:12px; background:color-mix(in srgb, var(--text) 3%, transparent); }
-.prop-editor small{ font-size:12px; color:var(--text-muted); text-transform:capitalize; }
+.prop-editor small{ display:block; font-size:12px; color:var(--text-muted); }
+.prop-editor > small:first-child::first-letter{ text-transform:uppercase; }
+.prop-tempo{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:13px; }
+.prop-dia .prop-nome{ background:none; border:0; padding:6px 0; text-align:left; color:inherit; font:inherit; cursor:pointer; }

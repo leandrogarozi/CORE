@@ -44,6 +44,7 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 - Mudou tela ou campo do caderno: registrar em `MUDANCAS_DE_LAYOUT` (`src/lib/proposito.ts`).
 - Setas nas abas e bloco **Propósito** na tela do dia (`PropositoNoDia.tsx`), aprovados em 03/12/2026. Gratidão fica fora do bloco. Ajuste do mesmo dia: o bloco vai na coluna da direita, abaixo do Dia a Dia, dentro do cartão `.habit-strip`. Imagem de aprovação deve usar os componentes reais ao redor, não um desenho aproximado.
 - **Desenho final aprovado do bloco da tela do dia (03/12/2026):** área própria abaixo de Hábitos e Dia a Dia (substitui a ideia da coluna da direita). Verde só com a largura do texto (~376 px), caixa branca com o resto, canto curvo e sombra sobre o verde, sem contorno nem bola de brilho recortada. Ideia para depois: tarefa recorrente "revisitar o propósito".
+- Estudo do caderno ligado aos hábitos Estudos e Leitura (`estudo-do-proposito.ts`, `EstudoDoDia.tsx`); `diario.estudoAuto` marca o que veio dos hábitos. Pergunta da noite opcional. Nome da linha abre e fecha o editor.
 - **Ainda não liberar para as pessoas** (decisão do dono). Quando estiver alinhado: liberar o módulo, escrever no Como usar e nas Novidades, e tornar genéricos os textos das abas. Falta depois: painel online lendo direto do FARO; visão positiva de futuro.
 
 ## 03/12/2026 — "Tipo" da tarefa: tarefa ou evento soma no hábito
