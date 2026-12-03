@@ -39,6 +39,7 @@ export const MUDANCAS_DE_LAYOUT: { data: string; texto: string }[] = [
   { data: "03/12/2026", texto: "Dentro do caderno, as seções ganharam uma seta de cada lado: cada toque passa para a anterior ou a próxima e centraliza o nome." },
   { data: "03/12/2026", texto: "A tela do dia do FARO ganhou o bloco Propósito (só no FARO): semana com Ato do dia, Estudo e Aproximou ou afastou, o aviso de quantos faltam hoje e o atalho para o caderno. Usa os mesmos campos do diario." },
   { data: "03/12/2026", texto: "Na tela do dia (só no FARO), o bloco Propósito passou para a coluna da direita, abaixo do Dia a Dia, em cartão branco igual aos Hábitos." },
+  { data: "03/12/2026", texto: "Na tela do dia (só no FARO), o Propósito ganhou área própria abaixo de Hábitos e Dia a Dia, num bloco em duas partes: à esquerda o verde, com a etiqueta Propósito, o título Meu alvo de hoje, a frase do propósito (letra pequena, em 3 linhas) e o botão Abrir o caderno com quantos faltam hoje; à direita, a caixa branca maior, com canto curvo e sombra por cima do verde, com Ato do dia, Estudo e Aproximou ou afastou. No celular o branco sobe por cima do verde." },
 ];
 
 export const INSTRUCOES_PARA_A_IA = `Atualize o meu painel "Mapa de Propósito" com o que está no FARO.

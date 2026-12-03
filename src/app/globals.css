@@ -5524,16 +5524,19 @@ textarea.prop-campo{ resize:vertical; line-height:1.5; field-sizing:content; }
 .prop-trilho .prop-abas{ flex:1; min-width:0; }
 .prop-seta{ flex:none; width:36px; height:36px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--accent); font-size:20px; line-height:1; }
 .prop-seta:disabled{ opacity:.35; }
-/* Resumo do caderno na tela do dia. */
-.prop.prop-dia{ gap:0; margin-bottom:0; }
-.habits-col{ display:flex; flex-direction:column; gap:22px; min-width:0; }
-.habits-col .section{ margin-bottom:0 !important; }
-.prop-dia .section-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.prop-dia .prop-link{ margin-left:auto; font-size:12px; }
-.section-pill.prop-pill{ background:linear-gradient(135deg,#1F6B50,#6FB38A); color:#fff; border-color:transparent; }
-.prop-falta{ font-size:12px; color:var(--text-muted); }
+/* Área do caderno na tela do dia: um bloco em duas partes. A caixa branca avança sobre o verde com o canto curvo (como o filete dos cartões). */
+.prop.prop-area{ display:grid; align-items:stretch; margin:12px 0 22px; }
+.prop-hero .ia-hero-selo{ border:0; text-align:left; font:inherit; font-size:12.5px; cursor:pointer; }
+.prop-hero .ia-hero-ok{ background:#E3F1E9; color:#2A7456; }
+.prop-area .habit-strip.prop-dia{ display:flex; flex-direction:column; justify-content:center; margin:0; min-width:0; }
+.prop.prop-area{grid-template-columns:minmax(0,376px) minmax(370px,1fr);gap:0;padding:0;border-radius:26px;overflow:hidden;background:linear-gradient(90deg,#1F6B50 0%,#35805F 30%,#5DA27D 55%,#6FB38A 100%);box-shadow:0 22px 40px -26px rgba(26,24,22,.38)}
+.prop-area .ia-hero.prop-hero{margin:0 -28px 0 0;border-radius:0;box-shadow:none;padding:20px 38px 18px 22px;background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 60%)}
+.prop-area .ia-hero.prop-hero::after{display:none}
+.prop-area .ia-hero.prop-hero p{font-size:12px;line-height:1.5;max-width:340px;margin-bottom:14px;text-wrap:balance}
+.prop-area .habit-strip.prop-dia{position:relative;z-index:1;margin:-1px -1px -1px 0;border:0;border-radius:26px 0 0 26px;background:var(--surface);box-shadow:-16px 0 32px -6px rgba(6,36,22,.5)}
+@media(max-width:640px){.prop.prop-area{grid-template-columns:minmax(0,1fr);gap:0;background:linear-gradient(180deg,#1F6B50 0%,#35805F 40%,#5DA27D 65%,#6FB38A 100%)}.prop-area .ia-hero.prop-hero{margin:0 0 -28px 0;padding:20px 20px 46px;background:radial-gradient(90% 70% at 0% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 60%)}.prop-area .ia-hero.prop-hero p{max-width:none}.prop-area .habit-strip.prop-dia{margin:0 -1px -1px -1px;border-radius:26px 26px 0 0;box-shadow:0 -14px 30px -6px rgba(6,36,22,.45)}}
 .prop-dia .habit-cell.done{ background:#2A7456; border-color:#2A7456; color:#fff; }
 .prop-dia .habit-cell.done.afastou{ background:#C28A1E; border-color:#C28A1E; }
+.prop-dia > div + div{ border-top:1px solid var(--linha); }
 .prop-editor{ display:flex; flex-direction:column; gap:8px; padding:10px; margin-bottom:8px; border-radius:12px; background:color-mix(in srgb, var(--text) 3%, transparent); }
 .prop-editor small{ font-size:12px; color:var(--text-muted); text-transform:capitalize; }
-.prop-dia .habit-strip > div + div{ border-top:1px solid var(--linha); }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckIcon } from "./icons";
 import { useProposito } from "@/lib/board/use-proposito";
 import { estadoDoMapa, texto, type Dados } from "@/lib/proposito";
 import { dateFromISO, fmtDayLabel, isoFromDate, todayISO, weekDatesFrom } from "@/lib/date-utils";
@@ -16,20 +17,27 @@ export function PropositoNoDia({ weekAnchor, onAbrir }: { weekAnchor: Date; onAb
   const { docs, estado, salvar } = useProposito();
   const [aberto, setAberto] = useState<{ linha: (typeof LINHAS)[number]["id"]; iso: string } | null>(null);
   if (estado !== "pronto") return null;
-  const dias = estadoDoMapa(docs).diario;
+  const mapa = estadoDoMapa(docs);
+  const dias = mapa.diario;
   const hoje = todayISO();
   const doDia = (iso: string): Dados => dias.find((d) => d.id === iso) ?? {};
   const faltam = LINHAS.filter((l) => !doDia(hoje)[l.campo]).length;
 
   return (
-    <div className="section prop prop-dia">
-      <div className="section-head">
-        <span className="section-pill prop-pill">Propósito</span>
-        <span className="prop-falta">{faltam ? `falta${faltam > 1 ? "m" : ""} ${faltam} hoje` : "hoje está em dia"}</span>
-        <button type="button" className="prop-link" onClick={onAbrir}>Abrir o caderno</button>
+    <div className="prop prop-area">
+      <div className="ia-hero prop-hero">
+        <div className="ia-hero-chips"><span>Propósito</span></div>
+        <h2>
+          Meu alvo
+          <br />de hoje.
+        </h2>
+        <p>{texto(mapa.meta.proposito) || "Escreva o seu propósito vigente no caderno."}</p>
+        <button type="button" className="ia-hero-selo" onClick={onAbrir}>
+          <span className="ia-hero-ok" aria-hidden="true"><CheckIcon /></span>
+          <span><b>Abrir o caderno</b> · {faltam ? `falta${faltam > 1 ? "m" : ""} ${faltam} hoje` : "hoje está em dia"}</span>
+        </button>
       </div>
-      <div className="hint-text">O que se preenche todo dia no seu caderno. Toque no dia para escrever.</div>
-      <div className="habit-strip">
+      <div className="habit-strip prop-dia">
       {LINHAS.map((l) => (
         <div key={l.id}>
           <div className="habit-row">

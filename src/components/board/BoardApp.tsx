@@ -312,7 +312,7 @@ function BoardShell() {
     </>
   ) : null;
 
-  // O resumo do caderno de propósito divide a coluna da direita com o Dia a Dia. Só no dia e só na conta do dono.
+  // O resumo do caderno de propósito tem área própria, abaixo de Hábitos e Dia a Dia. Só no dia e só na conta do dono.
   const propositoNoDia =
     viewMode === "day" && board.state.settings.featureFlags.modo_dono === true ? (
       <PropositoNoDia weekAnchor={weekAnchor} onAbrir={() => setViewMode("proposito")} />
@@ -333,7 +333,6 @@ function BoardShell() {
       <RecurringSection kind="habit" weekAnchor={weekAnchor} podeCadastrar={false} />
     </div>
 
-    <div className="habits-col">
     <div className="section">
       <div className="section-head">
         <span className="section-pill accent">Dia a Dia</span>
@@ -344,9 +343,8 @@ function BoardShell() {
       </div>
       <RecurringSection kind="block" weekAnchor={weekAnchor} podeCadastrar={false} />
     </div>
-    {propositoNoDia}
-    </div>
   </div>
+  {propositoNoDia}
       </>
     ) : propositoNoDia;
 
