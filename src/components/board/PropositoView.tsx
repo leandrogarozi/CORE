@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useBoardCtx } from "./board-context";
 import { sufixoNovo, useProposito } from "@/lib/board/use-proposito";
 import {
@@ -560,6 +560,15 @@ export function PropositoView({ onBack }: { onBack: () => void }) {
   const [aba, setAba] = useState<AbaDoMapa>("hoje");
   const e = estadoDoMapa(docs);
   const Aba = aba === "dados" ? null : TELAS[aba];
+  const trilho = useRef<HTMLDivElement>(null);
+  const posicao = ABAS.findIndex((a) => a.id === aba);
+  /** Troca de seção e traz a aba escolhida para o meio da bandeja. */
+  function irPara(i: number) {
+    setAba(ABAS[i].id);
+    const bandeja = trilho.current;
+    const botao = bandeja?.children[i] as HTMLElement | undefined;
+    if (bandeja && botao) bandeja.scrollTo({ left: botao.offsetLeft - bandeja.offsetLeft - (bandeja.clientWidth - botao.offsetWidth) / 2, behavior: "smooth" });
+  }
   return (
     <div className="section">
       <div className="dash-nav">
@@ -567,8 +576,12 @@ export function PropositoView({ onBack }: { onBack: () => void }) {
         <span className="dash-range-label">Mapa de Propósito</span>
       </div>
       <div className="narrow-list prop">
-        <div className="note-options-chips idea-filter prop-abas" role="group" aria-label="Seções do mapa">
-          {ABAS.map((a) => <Escolha key={a.id} ativo={aba === a.id} onClick={() => setAba(a.id)}>{a.rotulo}</Escolha>)}
+        <div className="prop-trilho">
+          <button type="button" className="prop-seta" aria-label="Seção anterior" disabled={posicao === 0} onClick={() => irPara(posicao - 1)}>‹</button>
+          <div ref={trilho} className="note-options-chips idea-filter prop-abas" role="group" aria-label="Seções do mapa">
+            {ABAS.map((a, i) => <Escolha key={a.id} ativo={aba === a.id} onClick={() => irPara(i)}>{a.rotulo}</Escolha>)}
+          </div>
+          <button type="button" className="prop-seta" aria-label="Próxima seção" disabled={posicao === ABAS.length - 1} onClick={() => irPara(posicao + 1)}>›</button>
         </div>
         {estado === "carregando" ? (
           <p className="hint-text">Carregando o seu mapa…</p>

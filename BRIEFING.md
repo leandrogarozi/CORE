@@ -42,6 +42,7 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 - Cada mudança pede a cópia no Drive: pasta `Mapa de Propósito/` com `mapa-dados.json`, `O que mudou.md`, `Estrutura e layout.md`, cadernos em Markdown e as instruções para a IA atualizar o painel. `DESTINO_MAPA` no `config` do script do Mac grava direto numa pasta escolhida.
 - A pergunta "atualizar no Mapa de Propósito?" aparece no assistente (cartão), no conector (`faro_ler_mapa`, `faro_gravar_no_mapa`) e ao aprovar item em Conhecendo você.
 - Mudou tela ou campo do caderno: registrar em `MUDANCAS_DE_LAYOUT` (`src/lib/proposito.ts`).
+- Setas nas abas e bloco **Propósito** na tela do dia (`PropositoNoDia.tsx`), aprovados em 03/12/2026. Gratidão fica fora do bloco.
 - **Ainda não liberar para as pessoas** (decisão do dono). Quando estiver alinhado: liberar o módulo, escrever no Como usar e nas Novidades, e tornar genéricos os textos das abas. Falta depois: painel online lendo direto do FARO; visão positiva de futuro.
 
 ## 03/12/2026 — "Tipo" da tarefa: tarefa ou evento soma no hábito

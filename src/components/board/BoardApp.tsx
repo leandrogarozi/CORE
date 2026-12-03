@@ -64,6 +64,7 @@ import { AvisosButton } from "./AvisosButton";
 import { AniversariosButton } from "./AniversariosButton";
 import { SaveErrorToaster } from "./SaveErrorToaster";
 import { PropositoView } from "./PropositoView";
+import { PropositoNoDia } from "./PropositoNoDia";
 import { StaleScreenNotice } from "./StaleScreenNotice";
 import { BoltIcon, ChevronIcon, FlagIcon, ExpandHorizontalIcon, MenuIcon, SettingsIcon, UserIcon, UsersGroupIcon, WarningIcon, WeekIcon } from "./icons";
 import { useWideLayout } from "@/lib/board/use-wide-layout";
@@ -660,6 +661,9 @@ function BoardShell() {
                 </>
               )}
               {habitosBlock}
+              {viewMode === "day" && board.state.settings.featureFlags.modo_dono === true && (
+                <PropositoNoDia weekAnchor={weekAnchor} onAbrir={() => setViewMode("proposito")} />
+              )}
             </div>
           )}
 
