@@ -26,7 +26,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-07-checklist-marcacao",
     data: "2026-12-07",
     titulo: "Separe os gastos por marcação",
-    corpo: "Na aba Gastos do checklist, marque como Curso, Pessoal ou crie a sua. No fim da lista, o total aparece separado por marcação.",
+    corpo: "Na aba Gastos do checklist, marque como Curso, Pessoal, Workshop ou crie a sua. No fim da lista, o total aparece separado por marcação.",
   },
   {
     id: "2026-12-07-checklist-duracao-e-total",

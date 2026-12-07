@@ -43,7 +43,7 @@ function gastoCents(c: Checklist): number {
 }
 
 /** As marcações sugeridas; as que a pessoa criar entram junto. */
-const MARCACOES_DE_FABRICA = ["Curso", "Pessoal"];
+const MARCACOES_DE_FABRICA = ["Curso", "Pessoal", "Workshop"];
 const marcacoes = (lista: Checklist[]) => Array.from(new Set([...MARCACOES_DE_FABRICA, ...lista.flatMap((c) => (c.tag ? [c.tag] : []))]));
 
 const rotuloDeDias = (dias: number) => `${dias} dia${dias > 1 ? "s" : ""}`;
