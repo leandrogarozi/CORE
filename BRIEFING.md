@@ -39,6 +39,7 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 
 - Campo `duration_days` em `checklists` (`docs/sql/faro_checklist_duracao.sql`). Aba Gastos: "Durou quantos dias"; gasto por dia embaixo do total e no topo de cada checklist; vai no texto dos gastos pelo WhatsApp; duplicar não copia.
 - Barra "Total gasto nos checklists" no fim da lista: soma os que têm Gastos ligado; a média por dia usa só os com duração.
+- Marcação por checklist (`tag`, `docs/sql/faro_checklist_marcacao.sql`): Curso e Pessoal de fábrica, mais as criadas pela pessoa; a barra do total separa por marcação. Duplicar mantém a marcação.
 - Visto na prova e não mexido: no iPhone o campo "No que gastou" do lançamento fica espremido (conferir no aparelho).
 
 ## 03/12/2026 — Mapa de Propósito dentro do FARO (só a conta do dono)

@@ -97,6 +97,7 @@ export type Database = {
           items: Json
           notes: string | null
           sort_order: number | null
+          tag: string | null
           title: string
           type: string
           user_id: string
@@ -111,6 +112,7 @@ export type Database = {
           items?: Json
           notes?: string | null
           sort_order: number | null
+          tag?: string | null
           title: string
           type?: string
           user_id: string
@@ -125,6 +127,7 @@ export type Database = {
           items?: Json
           notes?: string | null
           sort_order?: number | null
+          tag?: string | null
           title?: string
           type?: string
           user_id?: string

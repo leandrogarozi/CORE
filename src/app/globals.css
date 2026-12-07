@@ -2444,6 +2444,13 @@ button.dsh-row:hover{ background:var(--segmento-fundo); color:var(--text); }
 .checklist-total-geral b{ display:block; font-size:14px; }
 .checklist-total-geral small{ font-size:12px; color:var(--text-muted); }
 .checklist-total-geral strong{ font-size:18px; color:var(--accent); margin-left:auto; }
+.checklist-marcar{ flex-wrap:wrap; }
+.checklist-expense-planned .budget-input.checklist-marcar-outra{ width:92px; text-align:left; }
+.checklist-por-marcacao{ list-style:none; margin:0; padding:10px 0 0; width:100%; border-top:1px solid var(--linha); display:flex; flex-direction:column; gap:8px; }
+.checklist-por-marcacao li{ display:grid; grid-template-columns:minmax(0,100px) minmax(0,1fr) auto 36px; align-items:center; gap:10px; font-size:12.5px; }
+.checklist-por-marcacao small{ text-align:right; }
+.checklist-marcacao-barra{ height:6px; border-radius:99px; background:color-mix(in srgb, var(--accent) 12%, transparent); overflow:hidden; }
+.checklist-marcacao-barra span{ display:block; height:100%; border-radius:99px; background:var(--accent); }
 .checklist-por-dia{ display:block; margin-top:2px; font-size:10.5px; font-weight:500; color:var(--text-muted); }
 
 /* Abas do checklist: os itens de sempre e os gastos da viagem. */

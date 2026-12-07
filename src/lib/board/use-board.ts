@@ -3574,6 +3574,7 @@ export function useBoard(userId: string | null) {
         notes: "",
         budgetCents: null,
         durationDays: null,
+        tag: null,
         // Nasce no fim da lista. Ele arrasta pro topo o que vem primeiro — quem
         // decide a ordem é ele, não a hora em que criou.
         order: stateRef.current.checklists.length,
@@ -3589,7 +3590,7 @@ export function useBoard(userId: string | null) {
   const updateChecklist = useCallback(
     (
       id: string,
-      patch: Partial<Pick<Checklist, "title" | "type" | "items" | "expensesEnabled" | "expenses" | "budgetCents" | "durationDays" | "notes">>
+      patch: Partial<Pick<Checklist, "title" | "type" | "items" | "expensesEnabled" | "expenses" | "budgetCents" | "durationDays" | "tag" | "notes">>
     ) => {
       apply((s) => ({ ...s, checklists: s.checklists.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
       supabase.from("checklists").update(checklistToUpdateRow(patch)).eq("id", id).then(({ error }) => {
@@ -3653,6 +3654,7 @@ export function useBoard(userId: string | null) {
         notes: src.notes,
         budgetCents: src.budgetCents,
         durationDays: null, // a próxima viagem ainda não aconteceu
+        tag: src.tag,
         order: stateRef.current.checklists.length,
       };
       apply((s) => ({ ...s, checklists: [...s.checklists, copy] }));

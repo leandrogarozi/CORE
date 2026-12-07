@@ -1063,6 +1063,7 @@ export function rowToChecklist(row: ChecklistRow): Checklist {
     expenses: ((row.expenses as unknown as ChecklistExpense[] | null) ?? []),
     budgetCents: row.expenses_budget_cents,
     durationDays: row.duration_days,
+    tag: row.tag,
     // Linha salva antes da ordem manual existir vem com null; ela vai pro fim da
     // lista em vez de brigar pela primeira posição com as que têm ordem 0.
     order: row.sort_order ?? Number.MAX_SAFE_INTEGER,
@@ -1081,6 +1082,7 @@ export function checklistToInsertRow(c: Checklist, userId: string): TablesInsert
     expenses: c.expenses as unknown as Json,
     expenses_budget_cents: c.budgetCents,
     duration_days: c.durationDays,
+    tag: c.tag,
     sort_order: c.order,
     notes: c.notes || null,
   };
@@ -1095,6 +1097,7 @@ export function checklistToUpdateRow(c: Partial<Checklist>): TablesUpdate<"check
   if (c.expenses !== undefined) row.expenses = c.expenses as unknown as Json;
   if (c.budgetCents !== undefined) row.expenses_budget_cents = c.budgetCents;
   if (c.durationDays !== undefined) row.duration_days = c.durationDays;
+  if (c.tag !== undefined) row.tag = c.tag;
   if (c.notes !== undefined) row.notes = c.notes || null;
   return row;
 }

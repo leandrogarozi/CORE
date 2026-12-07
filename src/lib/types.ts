@@ -703,6 +703,7 @@ export interface Checklist {
   expenses: ChecklistExpense[];
   budgetCents: number | null; // quanto planejou gastar — opcional, só pra comparar
   durationDays: number | null; // quantos dias durou a viagem ou o evento; dá o gasto por dia
+  tag: string | null; // marcação livre (Curso, Pessoal...) para separar o total dos gastos
   order: number; // ordem manual na tela — ele arrasta o próximo pro topo
   notes: string; // anotações livres do checklist, em HTML (editor rico), "" = nada
 }

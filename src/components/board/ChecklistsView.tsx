@@ -42,6 +42,10 @@ function gastoCents(c: Checklist): number {
   return totalCents(c.expenses) + c.items.reduce((sum, i) => sum + (i.checked ? (i.amountCents ?? 0) : 0), 0);
 }
 
+/** As marcações sugeridas; as que a pessoa criar entram junto. */
+const MARCACOES_DE_FABRICA = ["Curso", "Pessoal"];
+const marcacoes = (lista: Checklist[]) => Array.from(new Set([...MARCACOES_DE_FABRICA, ...lista.flatMap((c) => (c.tag ? [c.tag] : []))]));
+
 const rotuloDeDias = (dias: number) => `${dias} dia${dias > 1 ? "s" : ""}`;
 
 function expensesText(checklist: Checklist): string {
@@ -321,6 +325,11 @@ function ChecklistRow({
     if (dias !== checklist.durationDays) board.updateChecklist(checklist.id, { durationDays: dias });
   }
 
+  function marcarComo(tag: string | null) {
+    const nova = tag?.trim().slice(0, 30) || null;
+    if (nova !== checklist.tag) board.updateChecklist(checklist.id, { tag: nova });
+  }
+
   function sendExpenses(e: React.MouseEvent) {
     e.stopPropagation();
     window.open(`https://wa.me/?text=${encodeURIComponent(expensesText(checklist))}`, "_blank", "noopener,noreferrer");
@@ -529,7 +538,7 @@ function ChecklistRow({
         )}
         {checklist.expensesEnabled && (
           <span className="checklist-spent mono" title="Total gasto nesse checklist">
-            gasto {fmtBRL(spentCents)}
+            {checklist.tag ? `${checklist.tag} · ` : ""}gasto {fmtBRL(spentCents)}
             {dias ? (
               <small className="checklist-por-dia">
                 {rotuloDeDias(dias)} · {fmtBRL(porDiaCents!)}/dia
@@ -589,6 +598,31 @@ function ChecklistRow({
                 </div>
               ) : (
                 <>
+                  <div className="checklist-expense-planned checklist-marcar">
+                    <span className="checklist-expense-planned-label">Marcar como</span>
+                    <div className="note-options-chips idea-filter" role="group" aria-label="Marcação do checklist">
+                      {marcacoes(board.state.checklists).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          className={"note-chip" + (checklist.tag === m ? " active" : "")}
+                          aria-pressed={checklist.tag === m}
+                          onClick={() => marcarComo(checklist.tag === m ? null : m)}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      key={checklist.tag ?? "sem"}
+                      type="text"
+                      className="budget-input checklist-marcar-outra"
+                      placeholder="outra…"
+                      aria-label="Criar outra marcação"
+                      onBlur={(e) => e.target.value.trim() && marcarComo(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                    />
+                  </div>
                   <div className="checklist-expense-planned">
                     <span className="checklist-expense-planned-label">Durou quantos dias</span>
                     <input
@@ -765,6 +799,13 @@ export function ChecklistsView({ onBack }: { onBack: () => void }) {
   const comDias = comGasto.filter((c) => c.durationDays);
   const diasGerais = comDias.reduce((sum, c) => sum + c.durationDays!, 0);
   const mediaDiaCents = diasGerais ? Math.round(comDias.reduce((sum, c) => sum + gastoCents(c), 0) / diasGerais) : null;
+  // A diferença entre as marcações, da que mais gastou para a que menos; quem não foi marcado aparece por último.
+  const porMarcacao = marcacoes(comGasto)
+    .map((m) => ({ nome: m, cents: comGasto.filter((c) => c.tag === m).reduce((s, c) => s + gastoCents(c), 0) }))
+    .filter((m) => m.cents > 0)
+    .sort((a, b) => b.cents - a.cents);
+  const semMarcacaoCents = comGasto.filter((c) => !c.tag).reduce((s, c) => s + gastoCents(c), 0);
+  if (porMarcacao.length && semMarcacaoCents) porMarcacao.push({ nome: "Sem marcação", cents: semMarcacaoCents });
 
   function handleAdd() {
     const title = newTitle.trim();
@@ -860,6 +901,20 @@ export function ChecklistsView({ onBack }: { onBack: () => void }) {
               </small>
             </div>
             <strong className="mono">{fmtBRL(totalGeralCents)}</strong>
+            {porMarcacao.length > 0 && (
+              <ul className="checklist-por-marcacao">
+                {porMarcacao.map((m) => (
+                  <li key={m.nome}>
+                    <span>{m.nome}</span>
+                    <span className="checklist-marcacao-barra" aria-hidden="true">
+                      <span style={{ width: `${Math.round((m.cents / totalGeralCents) * 100)}%` }} />
+                    </span>
+                    <span className="mono">{fmtBRL(m.cents)}</span>
+                    <small>{Math.round((m.cents / totalGeralCents) * 100)}%</small>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>
