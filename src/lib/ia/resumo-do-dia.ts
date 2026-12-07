@@ -178,7 +178,7 @@ export function resumoDoDia(bruto: Estado, hoje: string): string {
               .slice(0, 5)
               .map((g) => `${g.label} ${fmtBRL(g.amountCents)}${g.date ? ` (${g.date.slice(8, 10)}/${g.date.slice(5, 7)})` : ""}`)
               .join("; ");
-            return `- ${c.title}: total ${fmtBRL(total)}${c.budgetCents ? ` de ${fmtBRL(c.budgetCents)} planejados` : ""}. Últimos: ${ultimos}`;
+            return `- ${c.title}: total ${fmtBRL(total)}${c.budgetCents ? ` de ${fmtBRL(c.budgetCents)} planejados` : ""}${c.durationDays ? `, durou ${c.durationDays} dia(s)` : ""}. Últimos: ${ultimos}`;
           })
           .join("\n")}`
       );

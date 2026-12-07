@@ -89,6 +89,7 @@ export type Database = {
       checklists: {
         Row: {
           created_at: string
+          duration_days: number | null
           expenses: Json
           expenses_budget_cents: number | null
           expenses_enabled: boolean
@@ -102,6 +103,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          duration_days?: number | null
           expenses?: Json
           expenses_budget_cents?: number | null
           expenses_enabled?: boolean
@@ -115,6 +117,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          duration_days?: number | null
           expenses?: Json
           expenses_budget_cents?: number | null
           expenses_enabled?: boolean

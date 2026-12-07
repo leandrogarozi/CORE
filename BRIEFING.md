@@ -35,6 +35,12 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 
 **Como retomar uma conversa nova:** ler este quadro, o `DESIGN.md` (padrão do celular) e as últimas entradas do `BRIEFING.md` (procurar "01/11"). Os pedidos do Leandro costumam chegar por **print do iPhone**; responder mostrando o resultado numa página de teste a 390 px e subir.
 
+## 07/12/2026 — Checklists: duração em dias, gasto por dia e total geral
+
+- Campo `duration_days` em `checklists` (`docs/sql/faro_checklist_duracao.sql`). Aba Gastos: "Durou quantos dias"; gasto por dia embaixo do total e no topo de cada checklist; vai no texto dos gastos pelo WhatsApp; duplicar não copia.
+- Barra "Total gasto nos checklists" no fim da lista: soma os que têm Gastos ligado; a média por dia usa só os com duração.
+- Visto na prova e não mexido: no iPhone o campo "No que gastou" do lançamento fica espremido (conferir no aparelho).
+
 ## 03/12/2026 — Mapa de Propósito dentro do FARO (só a conta do dono)
 
 - Tela aprovada e publicada, com o verde do painel só dentro do caderno. Entrada também no menu (grupo Aprender). Botão **Propósito** ao lado de Dashboard, visível só com `modo_dono`. Mesmas abas do painel online; dados no mesmo formato (coleção + id + dados) na tabela `proposito_docs` (`docs/sql/faro_proposito.sql`).

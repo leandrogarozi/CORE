@@ -37,6 +37,13 @@ function totalCents(expenses: ChecklistExpense[]): number {
   return expenses.reduce((sum, e) => sum + e.amountCents, 0);
 }
 
+/** O gasto do checklist: o que foi lançado na aba Gastos mais o valor dos itens já marcados. */
+function gastoCents(c: Checklist): number {
+  return totalCents(c.expenses) + c.items.reduce((sum, i) => sum + (i.checked ? (i.amountCents ?? 0) : 0), 0);
+}
+
+const rotuloDeDias = (dias: number) => `${dias} dia${dias > 1 ? "s" : ""}`;
+
 function expensesText(checklist: Checklist): string {
   const lines = [`\u{1F4B0} Gastos — ${checklist.title}`, ""];
   checklist.expenses.forEach((e) => {
@@ -44,6 +51,8 @@ function expensesText(checklist: Checklist): string {
     lines.push(`• ${e.label}${quando}: ${fmtBRL(e.amountCents)}`);
   });
   lines.push("", `Total: ${fmtBRL(totalCents(checklist.expenses))}`);
+  const dias = checklist.durationDays;
+  if (dias) lines.push(`Duração: ${rotuloDeDias(dias)} (${fmtBRL(Math.round(totalCents(checklist.expenses) / dias))} por dia)`);
   if (checklist.budgetCents != null) lines.push(`Planejado: ${fmtBRL(checklist.budgetCents)}`);
   return lines.join("\n");
 }
@@ -305,6 +314,13 @@ function ChecklistRow({
     setBudgetDraft(null);
   }
 
+  function commitDias(valor: string) {
+    const n = Math.floor(Number(valor));
+    // Campo apagado ou zero = sem duração informada.
+    const dias = n >= 1 ? Math.min(n, 999) : null;
+    if (dias !== checklist.durationDays) board.updateChecklist(checklist.id, { durationDays: dias });
+  }
+
   function sendExpenses(e: React.MouseEvent) {
     e.stopPropagation();
     window.open(`https://wa.me/?text=${encodeURIComponent(expensesText(checklist))}`, "_blank", "noopener,noreferrer");
@@ -438,10 +454,11 @@ function ChecklistRow({
 
   const toBuyItems = checklist.items.filter((i) => i.toBuy);
   const packItems = checklist.items.filter((i) => !i.toBuy);
-  // O gasto do checklist é o que foi lançado na aba Gastos mais o valor dos itens já marcados.
   const itensCents = checklist.items.reduce((sum, i) => sum + (i.checked ? (i.amountCents ?? 0) : 0), 0);
-  const spentCents = totalCents(checklist.expenses) + itensCents;
+  const spentCents = gastoCents(checklist);
   const leftCents = checklist.budgetCents != null ? checklist.budgetCents - spentCents : null;
+  const dias = checklist.durationDays;
+  const porDiaCents = dias ? Math.round(spentCents / dias) : null;
 
   return (
     <div
@@ -513,6 +530,11 @@ function ChecklistRow({
         {checklist.expensesEnabled && (
           <span className="checklist-spent mono" title="Total gasto nesse checklist">
             gasto {fmtBRL(spentCents)}
+            {dias ? (
+              <small className="checklist-por-dia">
+                {rotuloDeDias(dias)} · {fmtBRL(porDiaCents!)}/dia
+              </small>
+            ) : null}
           </span>
         )}
       </button>
@@ -567,6 +589,22 @@ function ChecklistRow({
                 </div>
               ) : (
                 <>
+                  <div className="checklist-expense-planned">
+                    <span className="checklist-expense-planned-label">Durou quantos dias</span>
+                    <input
+                      key={dias ?? "vazio"}
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={999}
+                      className="budget-input mono"
+                      placeholder="opcional"
+                      aria-label="Quantos dias durou"
+                      defaultValue={dias ?? ""}
+                      onBlur={(e) => commitDias(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                    />
+                  </div>
                   <div className="checklist-expense-planned">
                     <span className="checklist-expense-planned-label">Planejado gastar</span>
                     <input
@@ -628,6 +666,11 @@ function ChecklistRow({
                     <span>Total gasto</span>
                     <strong className="mono">{fmtBRL(spentCents)}</strong>
                   </div>
+                  {porDiaCents !== null && spentCents > 0 && (
+                    <div className="hint-text">
+                      {fmtBRL(porDiaCents)} por dia, em {rotuloDeDias(dias!)}.
+                    </div>
+                  )}
                   {itensCents > 0 && (
                     <div className="hint-text">Inclui {fmtBRL(itensCents)} dos itens marcados na aba Itens.</div>
                   )}
@@ -716,6 +759,12 @@ export function ChecklistsView({ onBack }: { onBack: () => void }) {
     (a, b) => a.order - b.order || a.title.localeCompare(b.title)
   );
   const existingTypes = Array.from(new Set(board.state.checklists.map((c) => c.type))).sort();
+  // Soma de todos os checklists com Gastos. A média por dia só usa os que têm a duração informada.
+  const comGasto = checklists.filter((c) => c.expensesEnabled && gastoCents(c) > 0);
+  const totalGeralCents = comGasto.reduce((sum, c) => sum + gastoCents(c), 0);
+  const comDias = comGasto.filter((c) => c.durationDays);
+  const diasGerais = comDias.reduce((sum, c) => sum + c.durationDays!, 0);
+  const mediaDiaCents = diasGerais ? Math.round(comDias.reduce((sum, c) => sum + gastoCents(c), 0) / diasGerais) : null;
 
   function handleAdd() {
     const title = newTitle.trim();
@@ -800,6 +849,19 @@ export function ChecklistsView({ onBack }: { onBack: () => void }) {
             ))
           )}
         </div>
+
+        {comGasto.length > 0 && (
+          <div className="checklist-total-geral">
+            <div>
+              <b>Total gasto nos checklists</b>
+              <small>
+                {comGasto.length} com gastos
+                {mediaDiaCents !== null ? ` · ${rotuloDeDias(diasGerais)} · média ${fmtBRL(mediaDiaCents)}/dia` : ""}
+              </small>
+            </div>
+            <strong className="mono">{fmtBRL(totalGeralCents)}</strong>
+          </div>
+        )}
       </div>
     </div>
   );

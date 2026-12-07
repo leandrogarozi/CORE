@@ -23,6 +23,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-07-checklist-duracao-e-total",
+    data: "2026-12-07",
+    titulo: "Quanto custa cada viagem por dia",
+    corpo: "Em Checklists, na aba Gastos, informe quantos dias durou e veja o gasto por dia. No fim da lista, o total gasto somando todos os checklists.",
+  },
+  {
     id: "2026-12-03-painel-de-horas-detalhado",
     data: "2026-12-03",
     titulo: "Veja de onde vêm as horas do dia",

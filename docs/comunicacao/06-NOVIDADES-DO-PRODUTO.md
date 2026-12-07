@@ -2,6 +2,9 @@
 
 Atualizar a cada mudança que apareça para o usuário. Mais novo em cima. Fonte: `BRIEFING.md`.
 
+## 07/12/2026
+- **Checklists com duração e total:** informe quantos dias durou a viagem ou o evento e veja o gasto por dia; no fim da lista, o total gasto em todos os checklists.
+
 ## 03/12/2026
 - **Concluídas fora da conta:** o painel Horas mostra quais tarefas do dia não somaram e por quê. Lançar tempo numa tarefa passada já vem com a data dela.
 - **Painel de Horas detalhado:** toque numa linha (ex.: Evento) para ver as tarefas que somam ali e abrir cada uma para corrigir.
