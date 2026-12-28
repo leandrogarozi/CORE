@@ -28,7 +28,7 @@ const LIMITE_LINHAS = 25;
 
 
 type Estado = Pick<BoardState, "tasks" | "reminders" | "habits" | "fixedBlocks" | "checklists" | "dailyLogs" | "taskTimeEntries" | "studyPlans"> &
-  Partial<Pick<BoardState, "maintenanceAssets" | "maintenanceItems" | "maintenanceServices" | "odometerReadings" | "pantryItems" | "pantryUsage" | "quickNotes">>;
+  Partial<Pick<BoardState, "maintenanceAssets" | "maintenanceItems" | "maintenanceServices" | "odometerReadings" | "pantryItems" | "pantryUsage" | "quickNotes" | "shoppingItems" | "shoppingLists">>;
 
 /** Hábitos e blocos já com o tempo das tarefas que contam neles ("Conta em"). */
 const comAsTarefas = (e: Estado): Estado => ({ ...e, habits: comTarefas(e, "habit", e.habits), fixedBlocks: comTarefas(e, "block", e.fixedBlocks) });
@@ -210,6 +210,7 @@ export function resumoDoDia(bruto: Estado, hoje: string): string {
 
   linhas.push(manutencao(estado, hoje));
   linhas.push(dispensa(estado, hoje));
+  linhas.push(listasDeDesejos(estado));
   linhas.push(anotacoes(estado));
   linhas.push(cruzamentosDosPeriodos(estado, hoje, "blocos"));
   linhas.push(novidadesDoFaro(hoje));
@@ -394,6 +395,21 @@ function dispensa(estado: Estado, hoje: string): string {
     linhas.push(`- ${i.name}${i.category ? ` (${i.category})` : ""}: ${partes.join("; ")}`);
   }
   return linhas.join("\n");
+}
+
+/** Listas de desejos: o que ele quer comprar um dia e o que já comprou (para "comprei a caixinha de som" achar o produto certo). */
+function listasDeDesejos(estado: Estado): string {
+  const desejos = (estado.shoppingItems ?? []).filter((i) => i.kind === "desejo");
+  if (!desejos.length) return "";
+  const listas = (estado.shoppingLists ?? []).filter((l) => l.kind === "desejo");
+  const linhas = ["\nLISTAS DE DESEJOS (nomes exatos; 'comprado' = já comprou e continua na lista):"];
+  for (const l of listas) {
+    const itens = desejos.filter((i) => i.listId === l.id).slice(0, 60);
+    if (!itens.length) continue;
+    linhas.push(`${l.name}:`);
+    for (const i of itens) linhas.push(`- ${i.name}${i.done ? ` (comprado${i.doneOn ? " em " + dataBr(i.doneOn) : ""})` : ""}`);
+  }
+  return linhas.length > 1 ? linhas.join("\n") : "";
 }
 
 /** Manutenção (casa, carro...): cada item com o ciclo atual e os dias que faltam, para responder "quanto falta para...". */

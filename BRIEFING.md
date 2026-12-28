@@ -35,6 +35,15 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 
 **Como retomar uma conversa nova:** ler este quadro, o `DESIGN.md` (padrão do celular) e as últimas entradas do `BRIEFING.md` (procurar "01/11"). Os pedidos do Leandro costumam chegar por **print do iPhone**; responder mostrando o resultado numa página de teste a 390 px e subir.
 
+## 28/12/2026 — Lista de desejos: botão "Comprado"
+
+- **Pedido do Leandro:** em cada item da lista de desejos, um botão "Comprado". O item continua na lista e aparece como já comprado (ex.: caixinha de som portátil). Desenho aprovado antes (390 px, claro e escuro).
+- **Tela (`ComprasView.tsx`, `ItemCard`):** o produto de desejo ganhou a linha em três partes do padrão do celular: título que quebra em linhas, etiqueta no meio, botões embaixo (**"✓ Comprado"** à esquerda; seta de detalhes, sino, WhatsApp e lixeira à direita). Comprado: coração vira bolinha verde com ✓, nome em cinza, "Comprado em dd/mm" em verde, botão vira **"Desfazer"**, sino e WhatsApp somem. Os comprados descem para baixo do separador **"Já comprados (n)"**; o cabeçalho da lista mostra "n para comprar · n comprado(s)"; o contador da aba "Listas de desejos" conta só os que faltam. O "Enviar a lista pro WhatsApp" não leva os comprados.
+- **Dados:** sem coluna nova. Reaproveita `shopping_items.done` e `done_on` (já existiam para a compra do mercado). Ao marcar, o lembrete avulso do produto é limpo (`aoMarcarComprado`); ao desfazer, volta para "para comprar" sem o lembrete antigo.
+- **FARO:** nova ação `marcar_desejo_comprado` ("comprei a caixinha de som portátil", e `desfazer`). O resumo do dia ganhou a seção **LISTAS DE DESEJOS** (nomes exatos, com os já comprados marcados); o nome é achado por igual, contido ou todas as palavras, e com mais de um parecido o FARO pergunta qual (`acharDesejoPeloNome` em `src/lib/board/compras.ts`). Instrução 14 em `conversa.ts`.
+- **Docs:** Como usar (Compras) e "Comandos que o FARO entende" atualizados; `docs/comunicacao/06-NOVIDADES-DO-PRODUTO.md` e `docs/MAPA-IA-E-FARO.md`.
+- **Pedido novo, ainda em desenho (28/12):** Anotações → "Conhecendo você" como aprendizado, com etiqueta "Adicionado como aprendizado" na anotação (entra no backup do Drive). Aguardando aprovação do desenho.
+
 ## 07/12/2026 — Checklists: duração em dias, gasto por dia e total geral
 
 - Campo `duration_days` em `checklists` (`docs/sql/faro_checklist_duracao.sql`). Aba Gastos: "Durou quantos dias"; gasto por dia embaixo do total e no topo de cada checklist; vai no texto dos gastos pelo WhatsApp; duplicar não copia.

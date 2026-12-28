@@ -1,7 +1,8 @@
-import type { Birthday, RecurringItem, Checklist, MaintenanceAsset, MaintenanceItem, ChecklistExpense, DailyLog, PantryItem, Priority, Reminder, StudyPlan, Task, TaskStatus } from "@/lib/types";
+import type { Birthday, RecurringItem, Checklist, MaintenanceAsset, MaintenanceItem, ChecklistExpense, DailyLog, PantryItem, Priority, Reminder, ShoppingItem, StudyPlan, Task, TaskStatus } from "@/lib/types";
 import { acharUmItemPeloNome, aposAjuste, aposComprar, ehRemedioOuSaude, lembreteDeCompraPendente } from "@/lib/board/dispensa";
 import { descreverAcao, duracaoCurta, validarAcao, type AcaoProposta } from "./ferramentas";
 import { fmtBRL } from "@/lib/money";
+import { acharDesejoPeloNome } from "@/lib/board/compras";
 import type { PedidoDeRegistro } from "@/lib/proposito";
 import { acharFeedback, type FeedbackDoDono } from "./feedbacks";
 
@@ -37,6 +38,9 @@ export interface QuadroParaAcoes {
   updateStudyPlan: (id: string, patch: Partial<StudyPlan>) => void;
   generateStudySessions: (planId: string) => Promise<number>;
   pantryItems: PantryItem[];
+  /** Lista de desejos: o produto fica na lista e só vira "comprado". */
+  shoppingItems: ShoppingItem[];
+  toggleShoppingBought: (id: string, comprou: boolean) => void;
   addPantryItem: (name: string, extra?: Partial<Omit<PantryItem, "id" | "name">>) => void;
   addQuickNote: (body: string, extra?: { tag?: string }) => string | null;
   updatePantryItem: (id: string, patch: Partial<Omit<PantryItem, "id">>) => void;
@@ -311,6 +315,20 @@ export async function executarAcao(acaoBruta: AcaoProposta, quadro: QuadroParaAc
       quadro.updateDailyLog(hoje, { dietPct: acao.percentual });
       return { ok: true, mensagem: "Dieta de hoje registrada." };
     }
+    case "marcar_desejo_comprado": {
+      // Quem pede para marcar procura entre os que faltam; quem pede para desfazer, entre os já comprados.
+      const achou = acharDesejoPeloNome(quadro.shoppingItems, acao.produto, acao.desfazer);
+      if ("opcoes" in achou) {
+        return {
+          ok: false,
+          mensagem: achou.opcoes.length
+            ? `Há mais de um parecido com "${acao.produto}": ${achou.opcoes.map((i) => i.name).join(", ")}. Diga qual.`
+            : `Não achei "${acao.produto}" na lista de desejos${acao.desfazer ? " entre os já comprados" : " entre os que faltam comprar"}.`,
+        };
+      }
+      quadro.toggleShoppingBought(achou.item.id, !acao.desfazer);
+      return { ok: true, mensagem: acao.desfazer ? `"${achou.item.name}" voltou para "para comprar".` : `"${achou.item.name}" marcado como comprado (continua na lista, em "Já comprados").` };
+    }
     case "repor_dispensa": {
       // Remédio e saúde nunca passam pela IA: não repõe por aqui.
       const candidatos = quadro.pantryItems.filter((i) => !ehRemedioOuSaude(i));
@@ -457,6 +475,8 @@ function converterParaEntrada(a: AcaoProposta): Record<string, unknown> {
       return { nome: a.nome, minutos: a.minutos ?? undefined, anotacao: a.anotacao ?? undefined, opcao_nova: a.novaOpcao, data: a.data ?? undefined };
     case "registrar_dieta":
       return { percentual: a.percentual };
+    case "marcar_desejo_comprado":
+      return { produto: a.produto, desfazer: a.desfazer || undefined };
     case "repor_dispensa":
       return { item: a.item, quantidade: a.quantidade ?? undefined };
     case "atualizar_dispensa":

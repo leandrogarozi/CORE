@@ -321,6 +321,8 @@ export function FaroMascot({ comDock = false }: { comDock?: boolean }) {
         updateStudyPlan: board.updateStudyPlan,
         generateStudySessions: board.generateStudySessions,
         pantryItems: board.state.pantryItems,
+        shoppingItems: board.state.shoppingItems,
+        toggleShoppingBought: board.toggleShoppingBought,
         addPantryItem: board.addPantryItem,
         addQuickNote: board.addQuickNote,
         updatePantryItem: board.updatePantryItem,

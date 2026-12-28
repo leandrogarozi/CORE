@@ -5563,3 +5563,23 @@ textarea.prop-campo{ resize:vertical; line-height:1.5; field-sizing:content; }
 .prop-faixa-acao{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--accent); }
 .prop-faixa-acao svg{ width:13px; height:13px; transition:transform .2s; }
 .prop-faixa[aria-expanded="true"] .prop-faixa-acao svg{ transform:rotate(180deg); }
+
+/* Lista de desejos: botão "Comprado" em cada produto (aprovado em 28/12). Linha em 3 partes: título, etiqueta, botões à direita. */
+.shop-item-desejo{ display:flex; flex-direction:column; gap:6px; padding:12px 12px 10px; }
+.shop-item-desejo .shop-item-head2{ display:flex; align-items:flex-start; gap:10px; }
+.shop-item-desejo .shop-name2{ flex:1; min-width:0; font-size:14px; font-weight:600; color:var(--text); line-height:1.3; padding:2px 0 0; background:transparent; border:0; resize:none; overflow:hidden; font-family:inherit; }
+.shop-item-desejo .shop-name2:focus{ outline:none; }
+.shop-item-desejo .shop-meio{ padding-left:27px; }
+.shop-item-desejo .shop-acoes{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; }
+.shop-item-desejo .shop-icones{ margin-left:auto; }
+.shop-item-desejo .shop-icones .icon-btn{ width:36px; height:36px; }
+.shop-item-desejo .shop-btn-comprado{ min-height:36px; }
+.shop-item-desejo .shop-btn-ico{ display:inline-flex; color:#2E9E6B; }
+.shop-item-desejo .shop-star{ width:17px; height:17px; display:inline-flex; align-items:center; justify-content:center; margin-top:2px; flex:none; }
+.shop-item-desejo .shop-star-ok{ width:20px; height:20px; border-radius:50%; background:#2E9E6B; color:#fff; margin-top:0; }
+.shop-item-desejo .shop-star-ok svg{ width:13px; height:13px; }
+.shop-chip-ok{ font-size:12px; font-weight:600; color:#1F7A52; }
+:root[data-theme="dark"] .shop-chip-ok{ color:#5FD3A0; }
+.shop-item-desejo.comprado .shop-name2{ color:var(--text-muted); font-weight:500; }
+.shop-sep{ display:flex; align-items:center; gap:10px; margin:14px 2px 8px; font-size:12px; color:var(--text-faint); }
+.shop-sep::before, .shop-sep::after{ content:""; flex:1; height:1px; background:var(--linha); }

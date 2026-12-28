@@ -112,6 +112,7 @@ export const TUTORIAL: SecaoDoTutorial[] = [
       "Registro do dia: “hoje estou bem, nível 4”, “acordei às 6h30”, “bebi 500 ml de água”, “cumpri o café da manhã da dieta”.",
       "Hábitos e lazer: “lança lazer, 1h30 de futebol com meu filho” ou “fiz 40 minutos de leitura ontem”. Ele lança o tempo no dia (hoje, se você não disser outro) na aba Hábitos. Vale para todos os hábitos e blocos da rotina (Lazer, Tratar piscina, Corrida, Crossfit, Estudos, Leitura...). Se faltar algo, ele pergunta: o tempo, qual opção foi, ou um detalhe (“Como você se sentiu?” na corrida, “O que você estudou?” em Estudos). Se você citar algo que não está nas opções, ele cadastra a opção nova e lança. Se já havia tempo no dia, ele soma.",
       "Dispensa: “adiciona na dispensa 3 filtros de piscina, no galpão” (aceita vários de uma vez). “Comprei cloro” volta o item para “tenho”. “Acabou a lâmpada” ou “o filtro está acabando” muda a situação. Quantidade: “o clarificante está em 40%”, “gastei 10% do cloro” ou “sobrou só 1 refil” muda o número na Dispensa e conta para a média de uso. Pergunta: “eu tenho tinta branca na dispensa?” ou “quanto tempo dura meu cloro?”.",
+      "Lista de desejos: “comprei a caixinha de som portátil”. O FARO acha o produto na lista de desejos e marca como comprado; ele continua na lista, em “Já comprados”. Se houver mais de um parecido, ele pergunta qual. Marcou sem querer? Diga “desfaz, não comprei a caixinha de som”.",
       "Observações do checklist: “coloca na observação da viagem Vitória: hotel Mar Azul, reserva 4521, check-in às 14h”. Vale para a primeira anotação e para as novas depois; o FARO sempre soma ao fim e nunca apaga o que você já escreveu. Dá para dizer a observação e o gasto juntos.",
       "Anotação solta: “anota: ver o preço da sauna”. Ele guarda em Anotações, ou no lugar certo quando o assunto tem um.",
       "Metanoia: “adiciona na Metanoia a frase ‘O que você faz todo dia constrói quem você é’, do James Clear”. Ele guarda frase e autor direto na Metanoia, aprovada; não vai para Anotações.",
@@ -315,7 +316,7 @@ export const TUTORIAL: SecaoDoTutorial[] = [
       "Listas de compras por assunto (Supermercado, Casa, Farmácia...). Cada produto é uma linha simples: marque quando comprar, toque no nome para editar, toque na lixeira para tirar.",
       "O lembrete é da lista inteira, lá em cima: escolha o dia, a hora e como avisar (Push, WhatsApp ou os dois). Ele aparece em Lembretes como “Comprar: nome da lista”.",
       "“Enviar a lista pro WhatsApp” manda a lista pronta para quem você escolher. “Desmarcar tudo (nova compra)” zera os comprados para reaproveitar a lista na próxima ida.",
-      "Nas listas de desejos continuam os links, as anotações e o lembrete por produto.",
+      "Listas de desejos: cada produto tem links, anotações e lembrete próprio, e o botão “Comprado”. Comprou? Toque nele: o produto continua na lista, ganha a bolinha verde com “Comprado em (data)” e desce para “Já comprados”, embaixo dos que ainda faltam. Marcou sem querer? Toque em “Desfazer”. Produto comprado perde o lembrete (sino e WhatsApp), porque não há mais o que lembrar.",
     ],
   },
   {

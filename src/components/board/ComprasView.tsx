@@ -8,9 +8,10 @@ import { TimePicker } from "./TimePicker";
 import { DateField } from "./DateField";
 import { AvisoEscolha, canalDe, opcoesDoCanal, type CanalDeAviso } from "./AvisoEscolha";
 import { NoteField } from "./NoteField";
-import { BellIcon, CartIcon, ChevronIcon, HeartIcon, SendIcon, TrashIcon, WhatsAppIcon } from "./icons";
+import { TituloQueCresce } from "./TituloQueCresce";
+import { BellIcon, CartIcon, CheckIcon, ChevronIcon, HeartIcon, SendIcon, TrashIcon, WhatsAppIcon } from "./icons";
 import { useWideLayout } from "@/lib/board/use-wide-layout";
-import { compraPendente, textoDaLista } from "@/lib/board/compras";
+import { compraPendente, desejoComprado, textoDaLista } from "@/lib/board/compras";
 import { acharNaDispensa, ehRemedioOuSaude } from "@/lib/board/dispensa";
 import { fmtShortDate, todayISO } from "@/lib/date-utils";
 import type { ShoppingItem } from "@/lib/types";
@@ -64,6 +65,255 @@ function ItemCard({ item }: { item: ShoppingItem }) {
   ]
     .filter(Boolean)
     .join(" · ");
+
+  const corpoDosDetalhes = (
+    <div className="shop-item-body">
+      <div className="shop-linha">
+        <span className="shop-rotulo">{item.kind === "desejo" ? "Lembrar de comparar em" : "Lembrar de comprar em"}</span>
+        <input
+          type="date"
+          className="budget-input shop-data"
+          value={item.remindOn ?? ""}
+          onChange={(e) => board.updateShoppingItem(item.id, { remindOn: e.target.value || null })}
+        />
+        <TimePicker
+          value={item.remindTime}
+          onChange={(v) => board.updateShoppingItem(item.id, { remindTime: v || "09:00" })}
+        />
+        {temData && (
+          <button type="button" className="btn btn-ghost" onClick={() => board.updateShoppingItem(item.id, { remindOn: null })}>
+            Limpar
+          </button>
+        )}
+      </div>
+
+      {item.kind === "compra" && (
+        <div className="shop-linha">
+          <span className="shop-rotulo">Depois de comprar, relembrar em</span>
+          <input
+            type="number"
+            min={0}
+            placeholder="—"
+            className="shop-dias"
+            defaultValue={item.repeatDays ?? ""}
+            aria-label="Dias para relembrar de comprar"
+            onBlur={(e) => {
+              const v = Number(e.target.value);
+              board.updateShoppingItem(item.id, { repeatDays: Number.isFinite(v) && v > 0 ? Math.round(v) : null });
+            }}
+          />
+          <span className="shop-rotulo">dias</span>
+        </div>
+      )}
+
+      <div className="shop-campo">
+        <span className="shop-rotulo">Anotações</span>
+        <NoteField
+          value={nota}
+          placeholder={item.kind === "desejo" ? "Por que quero, o que comparar, preço visto..." : "Marca, quantidade, onde comprar..."}
+          ariaLabel={`Anotações de ${item.name}`}
+          onChange={setNota}
+          onPersist={(html) => html !== item.note && board.updateShoppingItem(item.id, { note: html })}
+        />
+      </div>
+
+      <div className="shop-campo">
+        <span className="shop-rotulo">Links, cada um com um título (Compra, Vídeo do produto, Avaliação...)</span>
+        {item.links.map((l, idx) => (
+          <div className="shop-link" key={`${l.url}-${idx}`}>
+            <input
+              type="text"
+              className="shop-link-titulo"
+              defaultValue={l.title}
+              placeholder="Título do link"
+              aria-label="Título do link"
+              onBlur={(e) => {
+                const t = e.target.value.trim();
+                if (t === l.title) return;
+                board.updateShoppingItem(item.id, {
+                  links: item.links.map((x, k) => (k === idx ? { ...x, title: t } : x)),
+                });
+              }}
+            />
+            <a href={l.url} target="_blank" rel="noopener noreferrer">
+              {hostDe(l.url)}
+            </a>
+            <button
+              type="button"
+              className="icon-btn danger-hover"
+              aria-label={`Remover o link ${l.title || hostDe(l.url)}`}
+              onClick={() => board.updateShoppingItem(item.id, { links: item.links.filter((_, k) => k !== idx) })}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        <div className="shop-link-novo">
+          <span className="shop-rotulo">Nome do link:</span>
+          <input
+            type="text"
+            className="shop-novo-link"
+            placeholder="Toque e escolha (vídeo, link de compra...) ou escreva"
+            value={novoTitulo}
+            onFocus={() => setSugestoes(true)}
+            onChange={(e) => {
+              setNovoTitulo(e.target.value);
+              setTituloPronto(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && novoTitulo.trim()) {
+                setTituloPronto(true);
+                setSugestoes(false);
+              }
+            }}
+            onBlur={() => {
+              if (novoTitulo.trim()) setTituloPronto(true);
+            }}
+          />
+          {sugestoes && !tituloPronto && (
+            <div className="shop-link-sugestoes">
+              {["Vídeo do produto", "Link de compra", "Avaliação", "Site do fabricante"].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className="chip-btn"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setNovoTitulo(t);
+                    setTituloPronto(true);
+                    setSugestoes(false);
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+          {tituloPronto && novoTitulo.trim() && (
+            <input
+              type="text"
+              className="shop-novo-link"
+              autoFocus
+              placeholder={`Colar o link de “${novoTitulo.trim()}” e apertar Enter`}
+              value={novoLink}
+              onChange={(e) => setNovoLink(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && addLink()}
+              onBlur={addLink}
+            />
+          )}
+        </div>
+      </div>
+
+      {item.kind === "desejo" && (
+        <div className="edit-actions" style={{ justifyContent: "flex-start" }}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={async () => {
+              const lista =
+                board.state.shoppingLists.find((l) => l.kind === "compra")?.id ??
+                (await board.addShoppingList("compra", "Lista de compras"));
+              board.updateShoppingItem(item.id, { kind: "compra", listId: lista, done: false, doneOn: null });
+            }}
+          >
+            <CartIcon /> Passar pra lista de compras
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  const comprado = desejoComprado(item);
+
+  if (item.kind === "desejo") {
+    return (
+      <div className={"shop-item shop-item-desejo" + (comprado ? " comprado" : "")}>
+        <div className="shop-item-head2">
+          {comprado ? (
+            <span className="shop-star shop-star-ok" aria-hidden="true">
+              <CheckIcon />
+            </span>
+          ) : (
+            <span className="shop-star ico-desejo" aria-hidden="true">
+              <HeartIcon filled />
+            </span>
+          )}
+          <TituloQueCresce className="shop-name2" ariaLabel="Nome do produto" value={nome} onChange={setNome} onBlur={salvarNome} />
+        </div>
+        {comprado ? (
+          <div className="shop-meio">
+            <span className="shop-chip-ok">Comprado{item.doneOn ? ` em ${fmtShortDate(item.doneOn)}` : ""}</span>
+          </div>
+        ) : (
+          resumo && (
+            <div className="shop-meio">
+              <span className="shop-resumo">{resumo}</span>
+            </div>
+          )
+        )}
+        <div className="shop-acoes">
+          <button
+            type="button"
+            className="btn btn-ghost shop-btn-comprado"
+            onClick={() => board.toggleShoppingBought(item.id, !comprado)}
+          >
+            {!comprado && (
+              <span className="shop-btn-ico" aria-hidden="true">
+                <CheckIcon />
+              </span>
+            )}
+            {comprado ? "Desfazer" : "Comprado"}
+          </button>
+          <span className="shop-icones">
+            <button
+              type="button"
+              className={"icon-btn" + (aberto ? " ativo" : "")}
+              aria-expanded={aberto}
+              title="Detalhes, lembrete e links"
+              aria-label="Detalhes, lembrete e links"
+              onClick={() => setAberto((v) => !v)}
+            >
+              <ChevronIcon />
+            </button>
+            {!comprado && (
+              <>
+                <button
+                  type="button"
+                  className={"icon-btn bell-btn" + (item.inApp && temData ? " active" : "")}
+                  disabled={!temData}
+                  title={temData ? (item.inApp ? "Lembrete também dentro do app. Clique pra desligar." : "Lembrar também dentro do app") : "Escolha a data do lembrete (abra os detalhes)"}
+                  aria-label="Sininho: lembrete dentro do app"
+                  onClick={() => board.updateShoppingItem(item.id, { inApp: !item.inApp })}
+                >
+                  <BellIcon filled={item.inApp && temData} />
+                </button>
+                <button
+                  type="button"
+                  className={"icon-btn zap-btn" + (item.whatsapp && temData ? " active" : "")}
+                  disabled={!temData}
+                  title={temData ? (item.whatsapp ? "Lembrete também no WhatsApp. Clique pra desligar." : "Lembrar também no WhatsApp") : "Escolha a data do lembrete (abra os detalhes)"}
+                  aria-label="Lembrete no WhatsApp"
+                  onClick={() => board.updateShoppingItem(item.id, { whatsapp: !item.whatsapp })}
+                >
+                  <WhatsAppIcon filled={item.whatsapp && temData} />
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="icon-btn danger-hover"
+              title="Excluir"
+              aria-label={`Excluir ${item.name}`}
+              onClick={() => askConfirm(`Excluir "${item.name}"?`, () => board.deleteShoppingItem(item.id))}
+            >
+              <TrashIcon />
+            </button>
+          </span>
+        </div>
+        {aberto && corpoDosDetalhes}
+      </div>
+    );
+  }
 
   return (
     <div className={"shop-item" + (item.done && !pendente ? " done" : "")}>
@@ -130,162 +380,7 @@ function ItemCard({ item }: { item: ShoppingItem }) {
         </span>
       </div>
 
-      {aberto && (
-        <div className="shop-item-body">
-          <div className="shop-linha">
-            <span className="shop-rotulo">{item.kind === "desejo" ? "Lembrar de comparar em" : "Lembrar de comprar em"}</span>
-            <input
-              type="date"
-              className="budget-input shop-data"
-              value={item.remindOn ?? ""}
-              onChange={(e) => board.updateShoppingItem(item.id, { remindOn: e.target.value || null })}
-            />
-            <TimePicker
-              value={item.remindTime}
-              onChange={(v) => board.updateShoppingItem(item.id, { remindTime: v || "09:00" })}
-            />
-            {temData && (
-              <button type="button" className="btn btn-ghost" onClick={() => board.updateShoppingItem(item.id, { remindOn: null })}>
-                Limpar
-              </button>
-            )}
-          </div>
-
-          {item.kind === "compra" && (
-            <div className="shop-linha">
-              <span className="shop-rotulo">Depois de comprar, relembrar em</span>
-              <input
-                type="number"
-                min={0}
-                placeholder="—"
-                className="shop-dias"
-                defaultValue={item.repeatDays ?? ""}
-                aria-label="Dias para relembrar de comprar"
-                onBlur={(e) => {
-                  const v = Number(e.target.value);
-                  board.updateShoppingItem(item.id, { repeatDays: Number.isFinite(v) && v > 0 ? Math.round(v) : null });
-                }}
-              />
-              <span className="shop-rotulo">dias</span>
-            </div>
-          )}
-
-          <div className="shop-campo">
-            <span className="shop-rotulo">Anotações</span>
-            <NoteField
-              value={nota}
-              placeholder={item.kind === "desejo" ? "Por que quero, o que comparar, preço visto..." : "Marca, quantidade, onde comprar..."}
-              ariaLabel={`Anotações de ${item.name}`}
-              onChange={setNota}
-              onPersist={(html) => html !== item.note && board.updateShoppingItem(item.id, { note: html })}
-            />
-          </div>
-
-          <div className="shop-campo">
-            <span className="shop-rotulo">Links, cada um com um título (Compra, Vídeo do produto, Avaliação...)</span>
-            {item.links.map((l, idx) => (
-              <div className="shop-link" key={`${l.url}-${idx}`}>
-                <input
-                  type="text"
-                  className="shop-link-titulo"
-                  defaultValue={l.title}
-                  placeholder="Título do link"
-                  aria-label="Título do link"
-                  onBlur={(e) => {
-                    const t = e.target.value.trim();
-                    if (t === l.title) return;
-                    board.updateShoppingItem(item.id, {
-                      links: item.links.map((x, k) => (k === idx ? { ...x, title: t } : x)),
-                    });
-                  }}
-                />
-                <a href={l.url} target="_blank" rel="noopener noreferrer">
-                  {hostDe(l.url)}
-                </a>
-                <button
-                  type="button"
-                  className="icon-btn danger-hover"
-                  aria-label={`Remover o link ${l.title || hostDe(l.url)}`}
-                  onClick={() => board.updateShoppingItem(item.id, { links: item.links.filter((_, k) => k !== idx) })}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-            <div className="shop-link-novo">
-              <span className="shop-rotulo">Nome do link:</span>
-              <input
-                type="text"
-                className="shop-novo-link"
-                placeholder="Toque e escolha (vídeo, link de compra...) ou escreva"
-                value={novoTitulo}
-                onFocus={() => setSugestoes(true)}
-                onChange={(e) => {
-                  setNovoTitulo(e.target.value);
-                  setTituloPronto(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && novoTitulo.trim()) {
-                    setTituloPronto(true);
-                    setSugestoes(false);
-                  }
-                }}
-                onBlur={() => {
-                  if (novoTitulo.trim()) setTituloPronto(true);
-                }}
-              />
-              {sugestoes && !tituloPronto && (
-                <div className="shop-link-sugestoes">
-                  {["Vídeo do produto", "Link de compra", "Avaliação", "Site do fabricante"].map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      className="chip-btn"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        setNovoTitulo(t);
-                        setTituloPronto(true);
-                        setSugestoes(false);
-                      }}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {tituloPronto && novoTitulo.trim() && (
-                <input
-                  type="text"
-                  className="shop-novo-link"
-                  autoFocus
-                  placeholder={`Colar o link de “${novoTitulo.trim()}” e apertar Enter`}
-                  value={novoLink}
-                  onChange={(e) => setNovoLink(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && addLink()}
-                  onBlur={addLink}
-                />
-              )}
-            </div>
-          </div>
-
-          {item.kind === "desejo" && (
-            <div className="edit-actions" style={{ justifyContent: "flex-start" }}>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={async () => {
-                  const lista =
-                    board.state.shoppingLists.find((l) => l.kind === "compra")?.id ??
-                    (await board.addShoppingList("compra", "Lista de compras"));
-                  board.updateShoppingItem(item.id, { kind: "compra", listId: lista, done: false, doneOn: null });
-                }}
-              >
-                <CartIcon /> Passar pra lista de compras
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      {aberto && corpoDosDetalhes}
     </div>
   );
 }
@@ -375,7 +470,8 @@ function Listas({ aba, aberta, onAbrir }: { aba: Aba; aberta: string | null; onA
       <div className="shop-list">
         {listas.map((l) => {
           const itens = board.state.shoppingItems.filter((i) => i.listId === l.id);
-          const pend = itens.filter((i) => aba === "desejo" || compraPendente(i, hoje)).length;
+          const pend = itens.filter((i) => (aba === "desejo" ? !desejoComprado(i) : compraPendente(i, hoje))).length;
+          const jaComprados = aba === "desejo" ? itens.filter(desejoComprado).length : 0;
           const aberta1 = aberta === l.id;
           return (
             <div key={l.id} className={"shop-lista-cartao com-filete" + (aberta1 ? " aberta" : "")} style={{ "--k": aba === "compra" ? "#3E8E8A" : "#B65C8B" } as React.CSSProperties}>
@@ -385,7 +481,8 @@ function Listas({ aba, aberta, onAbrir }: { aba: Aba; aberta: string | null; onA
                 </span>
                 <span className="shop-lista-nome">{l.name}</span>
                 <span className="shop-resumo">
-                  {pend} {aba === "compra" ? (pend === 1 ? "item pra comprar" : "itens pra comprar") : pend === 1 ? "produto" : "produtos"}
+                  {pend} {aba === "compra" ? (pend === 1 ? "item pra comprar" : "itens pra comprar") : "para comprar"}
+                  {jaComprados > 0 && ` · ${jaComprados} ${jaComprados === 1 ? "comprado" : "comprados"}`}
                 </span>
                 <span className={"shop-lista-seta" + (aberta1 ? " aberta" : "")} aria-hidden="true">
                   ›
@@ -429,8 +526,9 @@ function ListaAberta({ listaId, onVoltar, embutida = false }: { listaId: string;
   }
   const aba = lista.kind;
   const itens = board.state.shoppingItems.filter((i) => i.listId === lista.id);
-  const pendentes = itens.filter((i) => aba === "desejo" || compraPendente(i, hoje));
-  const comprados = itens.filter((i) => aba === "compra" && !compraPendente(i, hoje));
+  const pendentes = itens.filter((i) => (aba === "desejo" ? !desejoComprado(i) : compraPendente(i, hoje)));
+  // Compra: itens já comprados (escondidos até "Ver comprados"). Desejo: ficam sempre à vista, embaixo, em "Já comprados".
+  const comprados = itens.filter((i) => (aba === "desejo" ? desejoComprado(i) : !compraPendente(i, hoje)));
 
   async function adicionar() {
     const n = novo.trim();
@@ -553,7 +651,9 @@ function ListaAberta({ listaId, onVoltar, embutida = false }: { listaId: string;
 
       {!pendentes.length && (
         <div className="list-card">
-          <div className="hp-empty">{aba === "compra" ? "Nada pra comprar nesta lista." : "Nenhum produto nesta lista ainda."}</div>
+          <div className="hp-empty">
+            {aba === "compra" ? "Nada pra comprar nesta lista." : comprados.length ? "Tudo desta lista já foi comprado." : "Nenhum produto nesta lista ainda."}
+          </div>
         </div>
       )}
 
@@ -574,6 +674,19 @@ function ListaAberta({ listaId, onVoltar, embutida = false }: { listaId: string;
             </button>
           )}
         </div>
+      )}
+
+      {aba === "desejo" && comprados.length > 0 && (
+        <>
+          <div className="shop-sep">
+            <span>Já comprados ({comprados.length})</span>
+          </div>
+          <div className="shop-list">
+            {comprados.map((i) => (
+              <ItemCard key={i.id} item={i} />
+            ))}
+          </div>
+        </>
       )}
 
       {aba === "compra" && comprados.length > 0 && (
@@ -600,7 +713,7 @@ export function ComprasView({ onBack }: { onBack: () => void }) {
   const hoje = todayISO();
 
   const totalCompra = board.state.shoppingItems.filter((i) => i.kind === "compra" && compraPendente(i, hoje)).length;
-  const totalDesejo = board.state.shoppingItems.filter((i) => i.kind === "desejo").length;
+  const totalDesejo = board.state.shoppingItems.filter((i) => i.kind === "desejo" && !desejoComprado(i)).length;
 
   return (
     <div className="section">

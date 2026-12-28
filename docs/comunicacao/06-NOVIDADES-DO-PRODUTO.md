@@ -2,6 +2,10 @@
 
 Atualizar a cada mudança que apareça para o usuário. Mais novo em cima. Fonte: `BRIEFING.md`.
 
+## 28/12/2026
+- **Lista de desejos com "Comprado":** cada produto ganhou o botão "Comprado". Comprou? Toque nele: o produto continua na lista, com a marca verde "Comprado em (data)", e desce para "Já comprados". Marcou sem querer? "Desfazer".
+- **FARO marca comprado por voz:** "comprei a caixinha de som portátil" → cartão → o produto vira comprado, sem sair da lista.
+
 ## 07/12/2026
 - **Gastos por marcação:** marque cada checklist como Curso, Pessoal ou outra e veja o total separado, com a porcentagem de cada uma.
 - **Checklists com duração e total:** informe quantos dias durou a viagem ou o evento e veja o gasto por dia; no fim da lista, o total gasto em todos os checklists.

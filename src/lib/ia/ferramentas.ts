@@ -45,6 +45,7 @@ export type AcaoProposta =
   | { tipo: "registrar_habito"; nome: string; minutos: number | null; anotacao: string | null; novaOpcao: boolean; data: string | null }
   | { tipo: "registrar_dieta"; percentual: number }
   | { tipo: "repor_dispensa"; item: string; quantidade: number | null }
+  | { tipo: "marcar_desejo_comprado"; produto: string; desfazer: boolean }
   | { tipo: "anotar"; texto: string; etiqueta: string | null }
   | { tipo: "atualizar_dispensa"; item: string; quantidade: number | null; consumido: number | null; situacao: "ok" | "low" | "out" | null }
   | {
@@ -300,6 +301,19 @@ export const FERRAMENTAS_DO_FARO: Anthropic.Tool[] = [
       type: "object",
       properties: { percentual: { type: "integer", minimum: 0, maximum: 100 } },
       required: ["percentual"],
+    },
+  },
+  {
+    name: "marcar_desejo_comprado",
+    description:
+      "Marca como COMPRADO um produto da LISTA DE DESEJOS (o produto continua na lista, só passa para 'Já comprados' com a data de hoje). Use quando ele disser que comprou algo que estava desejando ('comprei a caixinha de som portátil'). Use o nome como aparece em LISTAS DE DESEJOS. Com desfazer=true volta o produto para 'para comprar'. Não vale para a lista de compras do mercado nem para a dispensa.",
+    input_schema: {
+      type: "object",
+      properties: {
+        produto: { type: "string", description: "Nome do produto, como aparece em LISTAS DE DESEJOS." },
+        desfazer: { type: "boolean", description: "true só se ele disser que NÃO comprou ou que marcou sem querer." },
+      },
+      required: ["produto"],
     },
   },
   {
@@ -649,6 +663,11 @@ export function validarAcao(nome: string, entrada: unknown): ResultadoDaValidaca
         acao: { tipo: "adicionar_manutencao", item, bem, tipoDoBem: tipo, intervaloMeses: meses, intervaloKm: km, ultimaVez: dataValida(e.ultima_vez) },
       };
     }
+    case "marcar_desejo_comprado": {
+      const produto = texto(e.produto, 160);
+      if (!produto) return { ok: false, motivo: "faltou o nome do produto da lista de desejos" };
+      return { ok: true, acao: { tipo: "marcar_desejo_comprado", produto, desfazer: e.desfazer === true } };
+    }
     case "repor_dispensa": {
       const item = texto(e.item, 120);
       if (!item) return { ok: false, motivo: "faltou o nome do item da dispensa" };
@@ -753,6 +772,8 @@ export function descreverAcao(a: AcaoProposta): string {
     }
     case "registrar_dieta":
       return `Registrar a dieta de hoje: ${a.percentual}%`;
+    case "marcar_desejo_comprado":
+      return a.desfazer ? `Lista de desejos: voltar "${a.produto}" para "para comprar"` : `Lista de desejos: marcar "${a.produto}" como comprado`;
     case "repor_dispensa":
       return `Dispensa: marcar "${a.item}" como comprado${a.quantidade ? ` (agora ${a.quantidade})` : ""}`;
     case "atualizar_dispensa": {
