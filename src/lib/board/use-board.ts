@@ -1936,7 +1936,7 @@ export function useBoard(userId: string | null) {
   const addQuickNote = useCallback(
     (body: string, extra: Partial<Pick<QuickNote, "tag" | "isPrivate">> = {}): string | null => {
       if (!userId || !body.trim()) return null;
-      const n: QuickNote = { id: uid(), body: body.trim(), tag: extra.tag?.trim() ?? "", status: "new", isPrivate: extra.isPrivate ?? false, createdAt: new Date().toISOString(), reviewedAt: null };
+      const n: QuickNote = { id: uid(), body: body.trim(), tag: extra.tag?.trim() ?? "", status: "new", isPrivate: extra.isPrivate ?? false, createdAt: new Date().toISOString(), reviewedAt: null, learningId: null };
       apply((s) => ({ ...s, quickNotes: [...s.quickNotes, n] }));
       supabase.from("quick_notes").insert(quickNoteToInsertRow(n, userId)).then(({ error }) => {
         if (error) reportSaveError("addQuickNote", error);
@@ -2782,6 +2782,65 @@ export function useBoard(userId: string | null) {
       return { novos: novos.length, repetidos: itens.length - novos.length };
     },
     [apply, supabase, userId]
+  );
+
+  /**
+   * Leva uma anotação para Conhecendo você, como aprendizado já aprovado (a pessoa escolheu, não precisa "revisar").
+   * A anotação continua onde está e guarda o id do item (etiqueta "Adicionado como aprendizado"). Entra no backup do Drive.
+   * Devolve o id do item, ou um motivo quando não deu.
+   */
+  const virarAprendizado = useCallback(
+    async (notaId: string, titulo: string): Promise<{ id: string } | { erro: string }> => {
+      const nota = stateRef.current.quickNotes.find((n) => n.id === notaId);
+      if (!userId || !nota) return { erro: "Não achei a anotação." };
+      if (nota.learningId) return { id: nota.learningId };
+      const t = titulo.trim().slice(0, 300);
+      if (!t) return { erro: "Escreva um título para o aprendizado." };
+      const chave = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+      if (stateRef.current.knowledgeItems.some((k) => k.status !== "descartado" && k.tipo === "aprendizado" && chave(k.titulo) === chave(t))) {
+        return { erro: "Já existe um aprendizado com esse título. Mude o título." };
+      }
+      const agora = new Date().toISOString();
+      const item: KnowledgeItem = {
+        id: uid(),
+        tipo: "aprendizado",
+        titulo: t,
+        conteudo: nota.body,
+        dataRef: agora.slice(0, 10),
+        origem: "Anotações",
+        tags: nota.tag ? [nota.tag] : [],
+        status: "aprovado",
+        fonte: "manual",
+        lote: null,
+        replacesId: null,
+        supersededBy: null,
+        supersededAt: null,
+        createdAt: agora,
+        updatedAt: agora,
+      };
+      apply((st) => ({ ...st, knowledgeItems: [...st.knowledgeItems, item] }));
+      const { error } = await supabase.from("knowledge_items").insert({
+        id: item.id,
+        user_id: userId,
+        tipo: item.tipo,
+        titulo: item.titulo,
+        conteudo: item.conteudo,
+        data_ref: item.dataRef,
+        origem: item.origem,
+        tags: item.tags,
+        status: item.status,
+        fonte: item.fonte,
+        lote: item.lote,
+      });
+      if (error) {
+        reportSaveError("virar aprendizado", error);
+        apply((st) => ({ ...st, knowledgeItems: st.knowledgeItems.filter((k) => k.id !== item.id) }));
+        return { erro: "Não consegui salvar o aprendizado. Tente de novo." };
+      }
+      updateQuickNote(notaId, { learningId: item.id });
+      return { id: item.id };
+    },
+    [apply, supabase, userId, updateQuickNote]
   );
 
   const updateKnowledge = useCallback(
@@ -4695,6 +4754,7 @@ export function useBoard(userId: string | null) {
     deleteTaskStatus,
     reorderTaskStatuses,
     importKnowledge,
+    virarAprendizado,
     updateKnowledge,
     setKnowledgeStatus,
     approveKnowledge,

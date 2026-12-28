@@ -464,7 +464,7 @@ function BoardShell() {
       ) : viewMode === "estudo" ? (
         <StudyPlansView onBack={() => setViewMode("day")} />
       ) : viewMode === "anotacoes" ? (
-        <AnotacoesView onBack={() => setViewMode("day")} />
+        <AnotacoesView onBack={() => setViewMode("day")} onVerConhecimento={() => setViewMode("conhecendo")} />
       ) : viewMode === "dispensa" ? (
         <DispensaView onBack={() => setViewMode("day")} />
       ) : viewMode === "manutencao" ? (

@@ -619,6 +619,7 @@ export interface QuickNote {
   isPrivate: boolean; // o FARO não lê
   createdAt: string; // ISO datetime
   reviewedAt: string | null; // quando o dono abriu e revisou; null = ainda conta no aviso do Dashboard
+  learningId: string | null; // id do item de Conhecendo você criado a partir desta anotação (etiqueta "Adicionado como aprendizado")
 }
 
 export type PantryStatus = "ok" | "low" | "out";

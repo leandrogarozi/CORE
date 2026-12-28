@@ -10,6 +10,14 @@ import { useWideLayout } from "@/lib/board/use-wide-layout";
 import { CATEGORIA_DE_SAUDE, limparCategoria, pareceSaude } from "@/lib/ia/categoria";
 import type { QuickNote } from "@/lib/types";
 
+function LampadaIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true">
+      <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 const ARQUIVADAS = "__arquivadas__";
 const TODAS = "__todas__";
 
@@ -28,10 +36,21 @@ const quando = (iso: string) => {
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
 
-function Cartao({ nota, categorias }: { nota: QuickNote; categorias: string[] }) {
+/** Primeiras palavras da anotação, para sugerir o título do aprendizado. */
+function tituloSugerido(texto: string): string {
+  const linha = texto.split("\n").find((l) => l.trim())?.trim() ?? "";
+  const frase = linha.split(/(?<=[.!?:])\s/)[0] ?? linha;
+  return (frase.length > 80 ? frase.slice(0, 80).replace(/\s+\S*$/, "") : frase).replace(/[.:]$/, "");
+}
+
+function Cartao({ nota, categorias, onVerConhecimento }: { nota: QuickNote; categorias: string[]; onVerConhecimento: () => void }) {
   const { board, askConfirm } = useBoardCtx();
   const [aberto, setAberto] = useState(false);
   const [nova, setNova] = useState("");
+  const [virando, setVirando] = useState(false);
+  const [titulo, setTitulo] = useState("");
+  const [erro, setErro] = useState("");
+  const [salvando, setSalvando] = useState(false);
   const arquivada = nota.status === "archived";
   const cor = corDaCategoria(nota.tag);
 
@@ -39,6 +58,18 @@ function Cartao({ nota, categorias }: { nota: QuickNote; categorias: string[] })
     const v = limparCategoria(t);
     if (v && v !== nota.tag) board.updateQuickNote(nota.id, { tag: v });
     setNova("");
+  }
+
+  // Anotação "só minha" ou de Saúde não vira aprendizado: o aprendizado é lido pelo FARO e pelo conector, e saúde nunca vai para a IA.
+  const podeVirarAprendizado = !nota.isPrivate && nota.tag.toLowerCase() !== CATEGORIA_DE_SAUDE.toLowerCase() && !pareceSaude(nota.body);
+
+  async function adicionarAprendizado() {
+    setErro("");
+    setSalvando(true);
+    const r = await board.virarAprendizado(nota.id, titulo);
+    setSalvando(false);
+    if ("erro" in r) setErro(r.erro);
+    else setVirando(false);
   }
 
   return (
@@ -80,6 +111,11 @@ function Cartao({ nota, categorias }: { nota: QuickNote; categorias: string[] })
         <span className="anot-etq">{nota.tag || "Sem categoria"}</span>
         <span className="anot-data">{quando(nota.createdAt)}</span>
       </div>
+      {nota.learningId && (
+        <div className="anot-aprend">
+          <CheckIcon /> Adicionado como aprendizado
+        </div>
+      )}
 
       {aberto && (
         <div className="anot-abrir">
@@ -102,7 +138,43 @@ function Cartao({ nota, categorias }: { nota: QuickNote; categorias: string[] })
               aria-label="Criar categoria"
             />
           </div>
+          {virando && !nota.learningId && (
+            <div className="anot-aprender">
+              <label className="anot-aprender-rot" htmlFor={`apr-${nota.id}`}>
+                Título do aprendizado
+              </label>
+              <input id={`apr-${nota.id}`} className="settings-input" value={titulo} maxLength={300} autoFocus onChange={(e) => setTitulo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && adicionarAprendizado()} />
+              <div className="hint-text" style={{ margin: 0 }}>
+                Vai para Conhecendo você, em Aprendizado, e entra no backup do Drive. A anotação continua aqui.
+              </div>
+              {erro && <div className="hint-text" style={{ margin: 0, color: "var(--danger)" }}>{erro}</div>}
+              <div className="anot-acoes">
+                <button type="button" className="btn btn-accent" disabled={salvando || !titulo.trim()} onClick={adicionarAprendizado}>
+                  Adicionar
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => setVirando(false)}>
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
           <div className="anot-acoes">
+            {podeVirarAprendizado && !virando && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  if (nota.learningId) onVerConhecimento();
+                  else {
+                    setTitulo(tituloSugerido(nota.body));
+                    setErro("");
+                    setVirando(true);
+                  }
+                }}
+              >
+                <LampadaIcon /> {nota.learningId ? "Ver em Conhecendo você" : "Virar aprendizado"}
+              </button>
+            )}
             <button type="button" className="btn btn-ghost" onClick={() => board.updateQuickNote(nota.id, { isPrivate: !nota.isPrivate })}>
               {nota.isPrivate ? "Deixar o FARO ler" : "🔒 Só minha"}
             </button>
@@ -122,7 +194,7 @@ function Cartao({ nota, categorias }: { nota: QuickNote; categorias: string[] })
   );
 }
 
-export function AnotacoesView({ onBack }: { onBack: () => void }) {
+export function AnotacoesView({ onBack, onVerConhecimento }: { onBack: () => void; onVerConhecimento: () => void }) {
   const { board } = useBoardCtx();
   const { wide } = useWideLayout("faro-wide-layout");
   const [texto, setTexto] = useState("");
@@ -230,7 +302,7 @@ export function AnotacoesView({ onBack }: { onBack: () => void }) {
         ) : (
           <div className="anot-grade">
             {visiveis.map((n) => (
-              <Cartao key={n.id} nota={n} categorias={todasAsCategorias} />
+              <Cartao key={n.id} nota={n} categorias={todasAsCategorias} onVerConhecimento={onVerConhecimento} />
             ))}
           </div>
         )}

@@ -3,6 +3,7 @@
 Atualizar a cada mudança que apareça para o usuário. Mais novo em cima. Fonte: `BRIEFING.md`.
 
 ## 28/12/2026
+- **Anotação vira aprendizado:** abra uma anotação e toque em "Virar aprendizado". O texto vai para Conhecendo você (Aprendizado), entra no backup do Drive, e a anotação ganha a etiqueta "Adicionado como aprendizado".
 - **Lista de desejos com "Comprado":** cada produto ganhou o botão "Comprado". Comprou? Toque nele: o produto continua na lista, com a marca verde "Comprado em (data)", e desce para "Já comprados". Marcou sem querer? "Desfazer".
 - **FARO marca comprado por voz:** "comprei a caixinha de som portátil" → cartão → o produto vira comprado, sem sair da lista.
 

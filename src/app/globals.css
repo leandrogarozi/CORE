@@ -5583,3 +5583,9 @@ textarea.prop-campo{ resize:vertical; line-height:1.5; field-sizing:content; }
 .shop-item-desejo.comprado .shop-name2{ color:var(--text-muted); font-weight:500; }
 .shop-sep{ display:flex; align-items:center; gap:10px; margin:14px 2px 8px; font-size:12px; color:var(--text-faint); }
 .shop-sep::before, .shop-sep::after{ content:""; flex:1; height:1px; background:var(--linha); }
+
+/* Anotação que virou aprendizado (aprovado em 28/12): etiqueta embaixo do cartão e quadro do título. */
+.anot-aprend{ align-self:flex-start; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#1F7A52; background:color-mix(in srgb,#2E9E6B 14%,var(--surface)); border-radius:999px; padding:3px 10px; }
+:root[data-theme="dark"] .anot-aprend{ color:#5FD3A0; }
+.anot-aprender{ display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:12px; background:color-mix(in srgb,var(--accent) 7%,var(--surface)); }
+.anot-aprender-rot{ font-size:12px; font-weight:600; color:var(--text-muted); }

@@ -663,6 +663,7 @@ export type Database = {
           status: string
           tag: string
           user_id: string
+          virou_aprendizado_id: string | null
         }
         Insert: {
           body: string
@@ -673,6 +674,7 @@ export type Database = {
           status?: string
           tag?: string
           user_id: string
+          virou_aprendizado_id?: string | null
         }
         Update: {
           body?: string
@@ -683,6 +685,7 @@ export type Database = {
           status?: string
           tag?: string
           user_id?: string
+          virou_aprendizado_id?: string | null
         }
         Relationships: []
       }

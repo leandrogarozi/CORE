@@ -294,6 +294,7 @@ export const TUTORIAL: SecaoDoTutorial[] = [
       "O FARO dá uma categoria a cada anotação sozinho (Piscina, Jogos, Família...), e a cor segue a categoria. Toque no cartão para editar o texto, trocar a categoria, arquivar ou apagar. Anotação de saúde fica com a categoria Saúde e nunca vai para a IA.",
       "Para achar algo: use a busca ou toque numa categoria no alto. “Arquivadas” guarda as que você já revisou.",
       "No Dashboard aparece “anotações para revisar”. Uma anotação conta como revisada assim que você toca nela para abrir (o pontinho azul do cartão some e ela deixa de entrar no aviso). “Arquivar” é outra coisa: só tira o cartão da tela principal.",
+      "Virar aprendizado: abra o cartão e toque em “Virar aprendizado” (ex.: como tirar a mancha da piscina). Confira o título e toque em “Adicionar”. O texto vai para Conhecendo você, em Aprendizado, já aprovado, e entra no backup do Drive. A anotação continua aqui, com a etiqueta verde “Adicionado como aprendizado”; o botão vira “Ver em Conhecendo você”. Anotação “Só minha” ou de saúde não tem o botão, porque o aprendizado é lido pelo FARO.",
       "Diga ao FARO “anota: …”: ele guarda aqui, ou no lugar certo quando o assunto tem um (uma tarefa, a Dispensa; itens de casa vão direto para a Dispensa). O cadeado (“Só minha”) impede o FARO de ler aquela anotação.",
     ],
   },

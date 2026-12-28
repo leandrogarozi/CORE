@@ -35,6 +35,15 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 
 **Como retomar uma conversa nova:** ler este quadro, o `DESIGN.md` (padrão do celular) e as últimas entradas do `BRIEFING.md` (procurar "01/11"). Os pedidos do Leandro costumam chegar por **print do iPhone**; responder mostrando o resultado numa página de teste a 390 px e subir.
 
+## 28/12/2026 — Anotações viram aprendizado (Conhecendo você)
+
+- **Pedido do Leandro:** o que ele anota e é aprendizado (ex.: como tirar a mancha da piscina) ir para Conhecendo você, subir no backup, e a anotação mostrar uma etiqueta "Adicionado como aprendizado". Desenho aprovado antes (390 px).
+- **Tela (`AnotacoesView.tsx`):** no cartão aberto, botão **"Virar aprendizado"** → quadro com o título (sugerido pelo começo do texto, editável) → **Adicionar**. A anotação fica; ganha a etiqueta verde e o botão vira "Ver em Conhecendo você". Anotação "Só minha" ou de Saúde não mostra o botão (o aprendizado é lido pelo FARO/conector; saúde nunca vai à IA).
+- **Dados:** coluna nova `quick_notes.virou_aprendizado_id uuid` (`docs/sql/faro_anotacao_virou_aprendizado.sql`, já aplicada no Supabase; só adiciona, não mexe em dado existente). Cria um `knowledge_items` com tipo `aprendizado`, status `aprovado` (foi escolha da pessoa), fonte `manual`, origem "Anotações", tag = categoria da anotação (`virarAprendizado` em `use-board.ts`). Título repetido entre aprendizados é recusado.
+- **Backup:** como o item é aprovado, entra na cópia "Aprendizado" do Drive (área Conhecendo você) e no JSON diário, e o FARO/conector o encontram.
+- **Não feito:** comando de voz ("coloca essa anotação em aprendizados"), porque o Leandro só aprovou o botão.
+- **Docs:** Como usar (Anotações) e novidades.
+
 ## 28/12/2026 — Lista de desejos: botão "Comprado"
 
 - **Pedido do Leandro:** em cada item da lista de desejos, um botão "Comprado". O item continua na lista e aparece como já comprado (ex.: caixinha de som portátil). Desenho aprovado antes (390 px, claro e escuro).
@@ -42,7 +51,6 @@ Atualizar sempre que uma decisão de produto for tomada ou o backlog mudar.
 - **Dados:** sem coluna nova. Reaproveita `shopping_items.done` e `done_on` (já existiam para a compra do mercado). Ao marcar, o lembrete avulso do produto é limpo (`aoMarcarComprado`); ao desfazer, volta para "para comprar" sem o lembrete antigo.
 - **FARO:** nova ação `marcar_desejo_comprado` ("comprei a caixinha de som portátil", e `desfazer`). O resumo do dia ganhou a seção **LISTAS DE DESEJOS** (nomes exatos, com os já comprados marcados); o nome é achado por igual, contido ou todas as palavras, e com mais de um parecido o FARO pergunta qual (`acharDesejoPeloNome` em `src/lib/board/compras.ts`). Instrução 14 em `conversa.ts`.
 - **Docs:** Como usar (Compras) e "Comandos que o FARO entende" atualizados; `docs/comunicacao/06-NOVIDADES-DO-PRODUTO.md` e `docs/MAPA-IA-E-FARO.md`.
-- **Pedido novo, ainda em desenho (28/12):** Anotações → "Conhecendo você" como aprendizado, com etiqueta "Adicionado como aprendizado" na anotação (entra no backup do Drive). Aguardando aprovação do desenho.
 
 ## 07/12/2026 — Checklists: duração em dias, gasto por dia e total geral
 
